@@ -194,9 +194,6 @@ importers:
       '@fontsource/poppins':
         specifier: ^6.0.0
         version: 6.0.0
-      '@fontsource/press-start-2p':
-        specifier: ^6.0.0
-        version: 6.0.0
     devDependencies:
       '@tailwindcss/vite':
         specifier: ^4.3.5
@@ -746,9 +743,6 @@ packages:
 
   '@fontsource/poppins@6.0.0':
     resolution: {integrity: sha512-H1aENz9cCd0b5L5S/wFGo7/kyFzX0JpJ4jwjw3xpVstzbIKjnpgZ4oRmVx0ALn57+0OvrHq+0zf4e14ZiCO9TA==}
-
-  '@fontsource/press-start-2p@6.0.0':
-    resolution: {integrity: sha512-4xZ+lrIyzPSVJQgDDFPBzlDjkdw97XZfw/lEYdX3CXbNYcntlcApcTdNbGLvWa6FPP5EywfxIKR5SxoD40KV+w==}
 
   '@isaacs/cliui@9.0.0':
     resolution: {integrity: sha512-AokJm4tuBHillT+FpMtxQ60n8ObyXBatq7jD2/JA9dxbDDokKQm8KMht5ibGzLVU9IJDIKK4TPKgMHEYMn3lMg==}
@@ -3313,8 +3307,6 @@ snapshots:
   '@fontsource/geist-mono@6.0.1': {}
 
   '@fontsource/poppins@6.0.0': {}
-
-  '@fontsource/press-start-2p@6.0.0': {}
 
   '@isaacs/cliui@9.0.0': {}
 

@@ -1,8 +1,5 @@
 import { FACE } from "../lib/raycast";
 
-/** half the vertical field of view, as a slope */
-export const HALF_HEIGHT = 0.49;
-
 export const VERTEX_SHADER = `#version 300 es
 // one triangle that covers the screen
 void main() {
@@ -21,12 +18,12 @@ uniform vec2 uResolution;
 uniform vec2 uEye;
 uniform vec2 uDirection;
 uniform float uPitch;
+uniform float uHalfHeight; // half the vertical field of view, as a slope
 uniform vec2 uGoal;
 uniform float uTime;
 
 out vec4 fragment;
 
-const float HALF_HEIGHT = ${HALF_HEIGHT};
 const float WALL = 1.1;
 const float EYE = 0.56;
 const float FRINGE = 0.07;            // loose leaves above the wall
@@ -93,11 +90,11 @@ vec3 sky(vec3 ray) {
 
 void main() {
   vec2 screen = gl_FragCoord.xy / uResolution * 2.0 - 1.0;
-  float slope = screen.y * HALF_HEIGHT + uPitch;
-  float offset = screen.x * HALF_HEIGHT * uResolution.x / uResolution.y;
+  float slope = screen.y * uHalfHeight + uPitch;
+  float offset = screen.x * uHalfHeight * uResolution.x / uResolution.y;
   vec2 side = vec2(-uDirection.y, uDirection.x);
   vec2 ray = uDirection + side * offset;
-  float pixel = 2.0 * HALF_HEIGHT / uResolution.y;
+  float pixel = 2.0 * uHalfHeight / uResolution.y;
 
   vec4 hit = texelFetch(uRays, ivec2(gl_FragCoord.x, 0), 0);
   float depth = hit.x;

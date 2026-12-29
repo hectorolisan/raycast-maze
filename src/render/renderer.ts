@@ -1,6 +1,6 @@
 import type { Maze } from "../lib/maze";
-import { castRays, RAY_STRIDE } from "../lib/raycast";
-import { FRAGMENT_SHADER, HALF_HEIGHT, VERTEX_SHADER } from "./shaders";
+import { castRays, halfHeightOf, RAY_STRIDE } from "../lib/raycast";
+import { FRAGMENT_SHADER, VERTEX_SHADER } from "./shaders";
 import { gravelTexture, leafTexture } from "./textures";
 
 export interface View {
@@ -9,6 +9,8 @@ export interface View {
   angle: number;
   /** slope of the view center; positive looks up */
   pitch: number;
+  /** horizontal degrees on a 16:9 screen */
+  fov: number;
 }
 
 export interface Renderer {
@@ -18,7 +20,7 @@ export interface Renderer {
   render: (view: View, seconds: number) => void;
 }
 
-const UNIFORMS = ["uResolution", "uEye", "uDirection", "uPitch", "uGoal", "uTime"] as const;
+const UNIFORMS = ["uResolution", "uEye", "uDirection", "uPitch", "uHalfHeight", "uGoal", "uTime"] as const;
 
 function createProgram(gl: WebGL2RenderingContext): WebGLProgram {
   const program = gl.createProgram();
@@ -122,16 +124,18 @@ export function createRenderer(canvas: HTMLCanvasElement): Renderer | null {
       rays = new Float32Array(width * RAY_STRIDE);
       allocateRays();
     },
-    render({ x, y, angle, pitch }, seconds) {
+    render({ x, y, angle, pitch, fov }, seconds) {
       if (!maze || !rays.length) return;
       const { width, height } = canvas;
-      castRays(maze.grid, maze.width, { x, y, angle, halfWidth: (HALF_HEIGHT * width) / height }, width, rays);
+      const halfHeight = halfHeightOf(fov);
+      castRays(maze.grid, maze.width, { x, y, angle, halfWidth: (halfHeight * width) / height }, width, rays);
       gl.activeTexture(gl.TEXTURE0);
       gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, width, 1, gl.RGBA, gl.FLOAT, rays);
       gl.uniform2f(uniforms.uResolution, width, height);
       gl.uniform2f(uniforms.uEye, x, y);
       gl.uniform2f(uniforms.uDirection, Math.cos(angle), Math.sin(angle));
       gl.uniform1f(uniforms.uPitch, pitch);
+      gl.uniform1f(uniforms.uHalfHeight, halfHeight);
       gl.uniform2f(uniforms.uGoal, maze.goal.x, maze.goal.y);
       gl.uniform1f(uniforms.uTime, seconds);
       gl.drawArrays(gl.TRIANGLES, 0, 3);

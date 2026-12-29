@@ -14,6 +14,14 @@ export interface Camera {
 }
 
 /**
+ * Horizontal degrees on a 16:9 screen -> half height of the view plane at distance 1.
+ * Height is the fixed side: wider screens see more, nothing gets stretched.
+ */
+export function halfHeightOf(fov: number): number {
+  return Math.tan((fov * Math.PI) / 360) * (9 / 16);
+}
+
+/**
  * One ray per screen column. Steps from grid line to grid line (DDA), so cost depends on squares crossed, not on
  * distance. Distance is perpendicular to the screen: straight walls stay straight.
  * The grid must be closed by walls and the camera must be inside it.
