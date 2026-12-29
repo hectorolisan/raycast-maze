@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Laberinto</title>
+    <title>Raycast Maze</title>
     <meta
       name="description"
       content="Laberinto de setos en primera persona, distinto en cada partida. Llega al centro."
@@ -51,29 +51,54 @@
       <use />
     </svg>
 
-    <main
-      data-screen="menu paused won unsupported"
-      class="relative grid h-full place-items-center bg-black/25 p-4 pb-20"
-    >
-      <section data-screen="menu" hidden class="w-full max-w-md space-y-6 panel p-8 text-center">
-        <h1 class="text-5xl">Laberinto</h1>
-        <p class="text-muted-foreground">Encuentra el camino hasta el centro. La luz dorada marca la meta.</p>
-        <div class="grid gap-3">
-          <button type="button" data-action="play" class="btn-primary">Jugar</button>
-          <button type="button" data-action="settings" class="btn">Ajustes</button>
+    <div data-screen="paused won unsupported" hidden class="fixed inset-0 bg-black/25"></div>
+    <main data-screen="menu paused won unsupported" class="relative grid h-full place-items-center p-4 pb-20">
+      <section
+        data-screen="menu"
+        hidden
+        class="absolute inset-0 flex flex-col justify-center-safe gap-[min(2.5rem,5vh)] overflow-y-auto bg-linear-to-r from-black/85 via-black/55 to-transparent px-8 pt-8 pb-24 max-sm:to-black/55 sm:px-16 md:pb-8 lg:px-24"
+      >
+        <h1 class="title-screen">Raycast <br />Maze</h1>
+        <div class="grid w-full max-w-72 gap-3">
+          <button type="button" data-action="play" class="btn-primary h-14 text-lg">
+            <svg class="size-4" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <path d="M3 1.8v12.4a.8.8 0 0 0 1.2.7l10.3-6.2a.8.8 0 0 0 0-1.4L4.2 1.1a.8.8 0 0 0-1.2.7z" />
+            </svg>
+            Jugar
+          </button>
+          <button type="button" data-action="settings" class="btn h-12 bg-card/70">Ajustes</button>
         </div>
-        <dl class="grid grid-cols-3 gap-2 text-sm">
-          <div class="flex flex-col-reverse gap-1">
-            <dt class="text-muted-foreground">Moverse</dt>
-            <dd class="font-semibold">W A S D</dd>
+        <dl class="flex flex-wrap items-end gap-x-10 gap-y-6 text-sm">
+          <div class="flex flex-col-reverse items-center gap-2">
+            <dt>Moverse</dt>
+            <dd class="grid grid-cols-3 gap-1">
+              <kbd class="col-start-2 key">W</kbd>
+              <kbd class="col-start-1 key">A</kbd>
+              <kbd class="key">S</kbd>
+              <kbd class="key">D</kbd>
+            </dd>
           </div>
-          <div class="flex flex-col-reverse gap-1">
-            <dt class="text-muted-foreground">Mirar</dt>
-            <dd class="font-semibold">Ratón</dd>
+          <div class="flex flex-col-reverse items-center gap-2">
+            <dt>Mirar</dt>
+            <dd>
+              <svg
+                class="h-12 w-8"
+                viewBox="0 0 32 48"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                role="img"
+                aria-label="Ratón"
+              >
+                <rect x="1" y="1" width="30" height="46" rx="15" class="fill-card" />
+                <path d="M16 10v8" />
+              </svg>
+            </dd>
           </div>
-          <div class="flex flex-col-reverse gap-1">
-            <dt class="text-muted-foreground">Pausar</dt>
-            <dd class="font-semibold">Esc</dd>
+          <div class="flex flex-col-reverse items-center gap-2">
+            <dt>Pausar</dt>
+            <dd><kbd class="key w-12">Esc</kbd></dd>
           </div>
         </dl>
       </section>
@@ -188,7 +213,11 @@
       </form>
     </dialog>
 
-    <footer data-screen="menu paused won unsupported" hidden class="fixed inset-x-0 bottom-0 flex justify-center p-4">
+    <footer
+      data-screen="menu paused won unsupported"
+      hidden
+      class="fixed inset-x-0 bottom-0 flex justify-center p-4 md:justify-end"
+    >
       <p
         class="flex flex-wrap items-center justify-center gap-1.5 panel px-3 py-2 font-mono text-[11px] tracking-[0.1em] text-muted-foreground shadow-none"
       >

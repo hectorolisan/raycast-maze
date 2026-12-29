@@ -89,7 +89,10 @@ function run(renderer: Renderer) {
 
   function menuView(now: number): Omit<View, "fov"> {
     const { x, y } = maze.goal;
-    return { x: x - 1.6, y: y - 1.6, angle: Math.PI / 4 + (calm.matches ? 0 : now * 0.00006), pitch: 0 };
+    const angle = Math.PI / 4 + (calm.matches ? 0 : now * 0.00006);
+    // circles the goal, kept to the right of the title at any window shape
+    const aside = (0.2 * canvas.clientWidth) / canvas.clientHeight;
+    return { x: x - 2 * Math.cos(angle), y: y - 2 * Math.sin(angle), angle: angle - aside, pitch: 0 };
   }
 
   function step(milliseconds: number) {

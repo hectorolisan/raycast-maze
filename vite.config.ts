@@ -13,8 +13,8 @@ export default defineConfig({
     VitePWA({
       registerType: "autoUpdate",
       manifest: {
-        name: "Laberinto",
-        short_name: "Laberinto",
+        name: "Raycast Maze",
+        short_name: "Raycast Maze",
         description: "Laberinto de setos en primera persona, distinto en cada partida",
         lang: "es",
         display: "fullscreen",
