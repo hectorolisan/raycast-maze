@@ -8,13 +8,16 @@ import { randomSeed } from "./lib/random";
 import { createScaler } from "./lib/scaler";
 import { loadSettings, type Settings } from "./lib/settings";
 import { formatTime } from "./lib/time";
+import { createMap } from "./render/map";
 import { createRenderer, type Renderer, type View } from "./render/renderer";
 import { setupSettings } from "./settings-dialog";
 
-type Screen = "menu" | "playing" | "paused" | "won" | "unsupported";
+type Screen = "menu" | "playing" | "paused" | "won" | "surrendered" | "unsupported";
 
 /** a slow frame must not teleport the player */
 const MAX_FRAME = 0.1;
+/** milliseconds to draw the way to the goal after giving up */
+const REVEAL_TIME = 3000;
 
 const find = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
 const canvas = find<HTMLCanvasElement>("canvas");
@@ -44,6 +47,8 @@ function run(renderer: Renderer) {
   let shownTime = "";
   let scaler = createScaler();
   let foot = 0.15;
+  let drawMap: (progress: number) => void;
+  let revealed = 0;
 
   function goTo(next: Screen) {
     screen = next;
@@ -119,6 +124,13 @@ function run(renderer: Renderer) {
     document.exitPointerLock();
   }
 
+  function surrender() {
+    goTo("surrendered");
+    drawMap = createMap(find<HTMLCanvasElement>("#map"), maze, player);
+    revealed = calm.matches ? 1 : 0;
+    drawMap(revealed);
+  }
+
   function draw(now: number) {
     const view = screen === "menu" ? menuView(now) : { ...player, pitch: controls.pitch };
     renderer.render({ ...view, fov: settings.fov }, now / 1000);
@@ -133,7 +145,11 @@ function run(renderer: Renderer) {
     const milliseconds = Math.max(0, now - last);
     last = now;
     if (screen === "playing") step(milliseconds);
-    // paused and won: the last image stays on screen
+    if (screen === "surrendered" && revealed < 1) {
+      revealed = Math.min(1, revealed + milliseconds / REVEAL_TIME);
+      drawMap(revealed);
+    }
+    // other screens: the last image stays behind
     if (screen === "playing" || screen === "menu") {
       if (scaler.sample(milliseconds)) fitCanvas();
       draw(now);
@@ -157,6 +173,7 @@ function run(renderer: Renderer) {
       newMaze();
       capture();
     } else if (action === "resume") capture();
+    else if (action === "surrender") surrender();
     else if (action === "menu") goTo("menu");
   });
   new ResizeObserver(() => {

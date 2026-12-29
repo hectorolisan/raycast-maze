@@ -1,7 +1,16 @@
 import { describe, expect, test } from "vitest";
-import { clampSize, DEFAULT_SIZE, distancesFrom, generateMaze, MAX_SIZE, MIN_SIZE, type Maze, WALL } from "./maze";
-
-const squareOf = ({ width }: Maze, { x, y }: { x: number; y: number }) => Math.floor(y) * width + Math.floor(x);
+import {
+  clampSize,
+  DEFAULT_SIZE,
+  distancesFrom,
+  findPath,
+  generateMaze,
+  MAX_SIZE,
+  MIN_SIZE,
+  type Maze,
+  squareOf,
+  WALL,
+} from "./maze";
 
 function exitsOf({ grid, width }: Maze, cell: number): number {
   return [1, width, -1, -width].filter((step) => !grid[cell + step]).length;
@@ -22,14 +31,9 @@ describe("generateMaze", () => {
     let loops = 0;
     for (let i = 0; i < 50; i++) {
       const maze = generateMaze(15, `choices-${i}`);
-      const fromGoal = distancesFrom(maze, squareOf(maze, maze.goal));
-      let square = squareOf(maze, maze.start);
-      while (fromGoal[square] > 0) {
-        if (exitsOf(maze, square) > 2) junctions++;
-        square = [1, maze.width, -1, -maze.width]
-          .map((step) => square + step)
-          .find((next) => fromGoal[next] === fromGoal[square] - 1)!;
-      }
+      junctions += findPath(maze)
+        .slice(0, -1)
+        .filter((square) => exitsOf(maze, square) > 2).length;
       // a tree has one passage less than corridors; the clearing is left out
       let corridors = 0;
       let exits = 0;
@@ -117,6 +121,19 @@ describe("generateMaze", () => {
       ]
     `);
   });
+});
+
+test.each([MIN_SIZE, 15, MAX_SIZE])("findPath, size %i: walks open squares to the goal, the shortest way", (size) => {
+  const maze = generateMaze(size, "path");
+  const path = findPath(maze);
+  const start = squareOf(maze, maze.start);
+  const goal = squareOf(maze, maze.goal);
+  expect([path[0], path.at(-1)]).toEqual([start, goal]);
+  expect(path.length).toBe(distancesFrom(maze, start)[goal] + 1);
+  for (let i = 1; i < path.length; i++) {
+    expect(maze.grid[path[i]]).toBe(0);
+    expect([1, maze.width]).toContain(Math.abs(path[i] - path[i - 1]));
+  }
 });
 
 test.each([

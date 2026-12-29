@@ -45,6 +45,22 @@ export function distancesFrom({ grid, width }: Pick<Maze, "grid" | "width">, sta
   return distances;
 }
 
+export function squareOf({ width }: Pick<Maze, "width">, { x, y }: { x: number; y: number }): number {
+  return Math.floor(y) * width + Math.floor(x);
+}
+
+/** Squares of a shortest way from the start to the goal, both included */
+export function findPath(maze: Maze): number[] {
+  const { width } = maze;
+  const toGoal = distancesFrom(maze, squareOf(maze, maze.goal));
+  const path = [squareOf(maze, maze.start)];
+  for (let left = toGoal[path[0]] - 1; left >= 0; left--) {
+    const square = path[path.length - 1];
+    path.push([1, width, -1, -width].map((step) => square + step).find((next) => toGoal[next] === left)!);
+  }
+  return path;
+}
+
 /**
  * Corridors sit on odd coordinates, with a wall square between neighbors.
  * 1. Growing tree: reaches every corridor, so there is always a way.

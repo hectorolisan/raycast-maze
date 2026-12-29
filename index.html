@@ -51,8 +51,11 @@
       <use />
     </svg>
 
-    <div data-screen="paused won unsupported" hidden class="fixed inset-0 bg-black/25"></div>
-    <main data-screen="menu paused won unsupported" class="relative grid h-full place-items-center p-4 pb-20">
+    <div data-screen="paused won surrendered unsupported" hidden class="fixed inset-0 bg-black/25"></div>
+    <main
+      data-screen="menu paused won surrendered unsupported"
+      class="relative grid h-full place-items-center p-4 pb-20"
+    >
       <section
         data-screen="menu"
         hidden
@@ -109,6 +112,7 @@
         <div class="grid gap-3">
           <button type="button" data-action="resume" class="btn-primary">Continuar</button>
           <button type="button" data-action="settings" class="btn">Ajustes</button>
+          <button type="button" data-action="surrender" class="btn">Me rindo</button>
           <button type="button" data-action="menu" class="btn">Salir al menú</button>
         </div>
       </section>
@@ -120,6 +124,30 @@
         <div class="grid gap-3">
           <button type="button" data-action="play" class="btn-primary">Jugar otra vez</button>
           <button type="button" data-action="menu" class="btn">Salir al menú</button>
+        </div>
+      </section>
+
+      <section
+        data-screen="surrendered"
+        hidden
+        class="flex w-full max-w-xl flex-col items-center gap-4 panel p-6 text-center"
+      >
+        <h2 class="text-3xl">Este era el camino</h2>
+        <p data-maze class="w-full text-sm break-words text-muted-foreground"></p>
+        <canvas
+          id="map"
+          role="img"
+          aria-label="Mapa del laberinto con el camino del inicio a la meta y tu posición"
+          class="aspect-square w-[min(100%,100vh-22rem)] min-w-32"
+        ></canvas>
+        <ul class="flex flex-wrap justify-center gap-x-6 gap-y-1 text-sm">
+          <li class="flex items-center gap-2"><span class="size-2.5 rounded-full bg-ring"></span>Inicio</li>
+          <li class="flex items-center gap-2"><span class="size-3.5 rounded-full bg-foreground"></span>Tú</li>
+          <li class="flex items-center gap-2"><span class="size-2.5 rounded-full bg-goal"></span>Meta</li>
+        </ul>
+        <div class="grid w-full grid-cols-2 gap-3">
+          <button type="button" data-action="play" class="btn-primary px-2">Jugar otra vez</button>
+          <button type="button" data-action="menu" class="btn px-2">Salir al menú</button>
         </div>
       </section>
 
@@ -285,7 +313,11 @@
       </form>
     </dialog>
 
-    <footer data-screen="menu paused won unsupported" hidden class="fixed inset-x-0 bottom-0 flex justify-center p-4">
+    <footer
+      data-screen="menu paused won surrendered unsupported"
+      hidden
+      class="fixed inset-x-0 bottom-0 flex justify-center p-4"
+    >
       <p
         class="flex flex-wrap items-center justify-center gap-1.5 panel px-3 py-2 font-mono text-[11px] tracking-[0.1em] text-muted-foreground shadow-none"
       >
