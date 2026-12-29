@@ -76,7 +76,7 @@ function run(renderer: Renderer) {
 
   function menuView(now: number): Omit<View, "fov"> {
     const { x, y } = maze.goal;
-    return { x: x - 1.1, y: y - 1.1, angle: Math.PI / 4 + (calm.matches ? 0 : now * 0.00006), pitch: 0 };
+    return { x: x - 1.6, y: y - 1.6, angle: Math.PI / 4 + (calm.matches ? 0 : now * 0.00006), pitch: 0 };
   }
 
   function step(milliseconds: number) {

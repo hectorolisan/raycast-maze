@@ -23,40 +23,104 @@ export function clampSize(size: number): number {
   return clamped % 2 ? clamped : clamped + 1;
 }
 
-/** Depth-first carving reaches every corridor, so the goal always has a way in */
+/** chance of growing from an old corridor instead of the newest: more branches, shorter corridors */
+const BRANCHING = 0.1;
+/** share of dead ends opened into a loop, so following one wall is not enough */
+const LOOPS = 0.3;
+/** squares from the goal to the edge of its clearing (3 x 3 corridors) */
+const CLEARING = 2;
+
+/** Steps from the start to every square; -1 if there is no way */
+export function distancesFrom({ grid, width }: Pick<Maze, "grid" | "width">, start: number): Int32Array {
+  const distances = new Int32Array(grid.length).fill(-1);
+  const queue = [start];
+  distances[start] = 0;
+  for (const square of queue) {
+    for (const next of [square + 1, square + width, square - 1, square - width]) {
+      if (grid[next] || distances[next] >= 0) continue;
+      distances[next] = distances[square] + 1;
+      queue.push(next);
+    }
+  }
+  return distances;
+}
+
+/**
+ * Corridors sit on odd coordinates, with a wall square between neighbors.
+ * 1. Growing tree: reaches every corridor, so there is always a way.
+ * 2. Some dead ends become loops.
+ * 3. The clearing in the center gets a single entrance, as far from the start as possible.
+ */
 export function generateMaze(requestedSize: number, seed: string): Maze {
   const size = clampSize(requestedSize);
   const width = size * 2 + 1;
   const random = createRandom(`${size}:${seed}`);
   const grid = new Uint8Array(width * width).fill(WALL);
-  const steps = [1, width, -1, -width];
-  const stack = new Uint32Array(size * size);
   const start = width + 1;
   const options = [0, 0, 0, 0];
 
-  stack[0] = start;
-  grid[start] = 0;
-  for (let top = 0; top >= 0;) {
-    const cell = stack[top];
+  const inClearing = (cell: number) => {
     const x = cell % width;
-    const y = (cell - x) / width;
+    return Math.abs(x - size) <= CLEARING && Math.abs((cell - x) / width - size) <= CLEARING;
+  };
+
+  /** fills options with the steps to neighbors that accept() likes; returns how many */
+  function findSteps(cell: number, accept: (step: number) => boolean): number {
+    const x = cell % width;
     let count = 0;
-    if (x < width - 2 && grid[cell + 2]) options[count++] = steps[0];
-    if (y < width - 2 && grid[cell + 2 * width]) options[count++] = steps[1];
-    if (x > 1 && grid[cell - 2]) options[count++] = steps[2];
-    if (y > 1 && grid[cell - 2 * width]) options[count++] = steps[3];
+    if (x < width - 2 && accept(1)) options[count++] = 1;
+    if (cell + 2 * width < grid.length && accept(width)) options[count++] = width;
+    if (x > 1 && accept(-1)) options[count++] = -1;
+    if (cell > 2 * width && accept(-width)) options[count++] = -width;
+    return count;
+  }
+
+  // open from the beginning, so corridors grow around it
+  for (let y = size - CLEARING; y <= size + CLEARING; y++) {
+    grid.fill(0, y * width + size - CLEARING, y * width + size + CLEARING + 1);
+  }
+
+  const active = [start];
+  grid[start] = 0;
+  while (active.length) {
+    const index = random() < BRANCHING ? Math.floor(random() * active.length) : active.length - 1;
+    const cell = active[index];
+    const count = findSteps(cell, (step) => grid[cell + 2 * step] === WALL);
     if (count === 0) {
-      top--;
+      active.splice(index, 1);
       continue;
     }
     const step = options[Math.floor(random() * count)];
     grid[cell + step] = 0;
     grid[cell + 2 * step] = 0;
-    stack[++top] = cell + 2 * step;
+    active.push(cell + 2 * step);
   }
 
-  // clearing around the goal
-  for (let y = size - 1; y <= size + 1; y++) grid.fill(0, y * width + size - 1, y * width + size + 2);
+  for (let y = 1; y < width; y += 2) {
+    for (let x = 1; x < width; x += 2) {
+      const cell = y * width + x;
+      if (cell === start || inClearing(cell)) continue;
+      const exits = findSteps(cell, (step) => grid[cell + step] === 0);
+      if (exits !== 1 || random() >= LOOPS) continue;
+      const count = findSteps(cell, (step) => grid[cell + step] === WALL && !inClearing(cell + 2 * step));
+      if (count) grid[cell + options[Math.floor(random() * count)]] = 0;
+    }
+  }
+
+  const goal = size * width + size;
+  const distances = distancesFrom({ grid, width }, start);
+  let entrance = 0;
+  let farthest = -1;
+  for (const out of [1, width, -1, -width]) {
+    const along = Math.abs(out) === 1 ? width : 1;
+    for (let shift = -CLEARING; shift <= CLEARING; shift += 2) {
+      const wall = goal + out * (CLEARING + 1) + along * shift;
+      if (distances[wall + out] <= farthest) continue;
+      farthest = distances[wall + out];
+      entrance = wall;
+    }
+  }
+  grid[entrance] = 0;
 
   return {
     width,

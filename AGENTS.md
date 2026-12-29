@@ -29,6 +29,9 @@ after CI passes on `main`. Vite's `base` comes from `PAGES_BASE_PATH` (`/raycast
   `2 * size + 1` squares wide, row-major in a `Uint8Array`, always closed by an outer wall (the raycaster has no bounds
   checks and relies on it). Randomness comes from `size` + seed through `createRandom`; an inline snapshot guards the
   output, because changing the algorithm breaks every seed players have shared.
+  Generation: growing tree (`BRANCHING` picks old corridors now and then), `LOOPS` opens part of the dead ends, and the
+  3 x 3 clearing around the goal gets one entrance, the farthest from the start. A test keeps the number of choices on the way
+  to the center high; plain depth-first carving fails it.
 - **Raycasting** (`lib/raycast.ts` + `render/`): the CPU casts one ray per screen column (DDA) into a `Float32Array`
   (`RAY_STRIDE` floats: distance, position along the wall, face). `renderer.ts` uploads it as a one-row `RGBA32F` texture and
   draws one triangle; the fragment shader turns each column into wall, floor or sky. `FACE` values are injected into the
@@ -36,7 +39,7 @@ after CI passes on `main`. Vite's `base` comes from `PAGES_BASE_PATH` (`/raycast
 - **Lighting** (`render/shaders.ts`): the maze is also a texture (`uGrid`). Nearest reads walk towards the sun for shadows
   (`SUN.xy` must stay positive); linear reads give soft occlusion near walls. Leaf and gravel textures are drawn once at
   startup with Canvas 2D (`render/textures.ts`) and hold data (brightness, hue), not colors.
-- **Performance**: the CPU side is cheap (about 0.3 ms to build the largest maze, under 0.1 ms per frame of rays); fill rate is
+- **Performance**: the CPU side is cheap (about 3 ms to build the largest maze, under 0.1 ms per frame of rays); fill rate is
   the limit. `lib/scaler.ts` lowers the canvas resolution on slow GPUs. Walls are stored as 255 so the grid uploads to the GPU
   without a copy; test squares for zero / non-zero.
 - **Movement** (`lib/player.ts`): speeds are in squares per second and independent of the frame rate; long moves are split
