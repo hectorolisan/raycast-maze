@@ -14,15 +14,140 @@
   </head>
   <body>
     <canvas class="fixed inset-0 size-full" aria-label="Vista en primera persona del laberinto"></canvas>
-    <main id="menu" class="relative grid h-full place-items-center p-4">
-      <section class="flex w-full max-w-md flex-col items-center gap-6 panel p-8 text-center">
+
+    <p
+      id="timer"
+      data-screen="playing"
+      hidden
+      class="pointer-events-none fixed top-4 left-1/2 w-36 -translate-x-1/2 panel py-2 text-center text-xl font-semibold tabular-nums shadow-none retro:w-44 retro:text-base"
+    ></p>
+
+    <main
+      data-screen="menu paused won unsupported"
+      class="relative grid h-full place-items-center bg-black/25 p-4 pb-20"
+    >
+      <section data-screen="menu" hidden class="w-full max-w-md space-y-6 panel p-8 text-center">
         <h1 class="text-5xl retro:text-2xl">Laberinto</h1>
-        <button id="play" type="button" class="btn-primary w-full">Jugar</button>
+        <p class="text-muted-foreground">Encuentra el camino hasta el centro. La luz dorada marca la meta.</p>
+        <div class="grid gap-3">
+          <button type="button" data-action="play" class="btn-primary">Jugar</button>
+          <button type="button" data-action="settings" class="btn">Ajustes</button>
+        </div>
+        <dl class="grid grid-cols-3 gap-2 text-sm retro:text-[0.6rem]">
+          <div class="flex flex-col-reverse gap-1">
+            <dt class="text-muted-foreground">Moverse</dt>
+            <dd class="font-semibold">W A S D</dd>
+          </div>
+          <div class="flex flex-col-reverse gap-1">
+            <dt class="text-muted-foreground">Mirar</dt>
+            <dd class="font-semibold">Ratón</dd>
+          </div>
+          <div class="flex flex-col-reverse gap-1">
+            <dt class="text-muted-foreground">Pausar</dt>
+            <dd class="font-semibold">Esc</dd>
+          </div>
+        </dl>
       </section>
+
+      <section data-screen="paused" hidden class="w-full max-w-md space-y-6 panel p-8 text-center">
+        <h2 class="text-4xl retro:text-xl">Pausa</h2>
+        <p data-maze class="break-words text-muted-foreground"></p>
+        <div class="grid gap-3">
+          <button type="button" data-action="resume" class="btn-primary">Continuar</button>
+          <button type="button" data-action="settings" class="btn">Ajustes</button>
+          <button type="button" data-action="menu" class="btn">Salir al menú</button>
+        </div>
+      </section>
+
+      <section data-screen="won" hidden class="w-full max-w-md space-y-6 panel p-8 text-center">
+        <h2 class="text-4xl retro:text-xl">Has llegado al centro</h2>
+        <p id="final-time" class="font-heading text-6xl font-extrabold text-primary tabular-nums retro:text-3xl"></p>
+        <p data-maze class="break-words text-muted-foreground"></p>
+        <div class="grid gap-3">
+          <button type="button" data-action="play" class="btn-primary">Jugar otra vez</button>
+          <button type="button" data-action="menu" class="btn">Salir al menú</button>
+        </div>
+      </section>
+
+      <section data-screen="unsupported" hidden class="w-full max-w-md space-y-4 panel p-8 text-center">
+        <h2 class="text-3xl retro:text-lg">No se puede dibujar el laberinto</h2>
+        <p class="text-muted-foreground">
+          Este navegador no tiene WebGL2 activo. Activa la aceleración por hardware o prueba con otro navegador.
+        </p>
+      </section>
+
+      <p id="lock-error" role="alert" hidden class="absolute top-4 panel px-4 py-3 text-sm">
+        El navegador no ha dejado capturar el ratón. Espera un segundo y vuelve a intentarlo.
+      </p>
     </main>
-    <footer class="fixed inset-x-0 bottom-0 p-4">
+
+    <dialog
+      id="settings"
+      aria-labelledby="settings-title"
+      class="m-auto w-full max-w-md overflow-y-auto panel p-6 backdrop:bg-black/50"
+    >
+      <form method="dialog" class="space-y-5">
+        <h2 id="settings-title" class="text-2xl retro:text-base">Ajustes</h2>
+
+        <label class="block space-y-2">
+          <span class="flex justify-between font-semibold">Tamaño <output id="size-value"></output></span>
+          <input name="size" type="range" step="2" class="w-full accent-primary" />
+        </label>
+
+        <label class="block space-y-2">
+          <span class="font-semibold">Seed</span>
+          <input
+            name="seed"
+            type="text"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="Vacía: un laberinto nuevo cada vez"
+            aria-describedby="maze-note"
+            class="field"
+          />
+        </label>
+        <p id="maze-note" class="text-sm text-muted-foreground retro:text-[0.6rem]">
+          Con la misma seed y el mismo tamaño sale siempre el mismo laberinto. El tamaño y la seed se aplican en la
+          próxima partida.
+        </p>
+
+        <label class="block space-y-2">
+          <span class="flex justify-between font-semibold"
+            >Sensibilidad del ratón <output id="sensitivity-value"></output
+          ></span>
+          <input name="sensitivity" type="range" step="0.1" class="w-full accent-primary" />
+        </label>
+
+        <label class="block space-y-2">
+          <span class="font-semibold">Estilo</span>
+          <select name="ui" class="field">
+            <option value="garden">Jardín oscuro</option>
+            <option value="tokens">Clásico hectorolisan</option>
+            <option value="retro">Retro años 90</option>
+          </select>
+        </label>
+
+        <div id="token-options" hidden class="space-y-5">
+          <label class="block space-y-2">
+            <span class="font-semibold">Modo</span>
+            <select name="mode" class="field">
+              <option value="dark">Oscuro</option>
+              <option value="light">Claro</option>
+            </select>
+          </label>
+          <fieldset>
+            <legend class="mb-2 font-semibold">Color primario</legend>
+            <div id="colors" class="grid grid-cols-9 gap-2"></div>
+          </fieldset>
+        </div>
+
+        <button class="btn-primary w-full">Listo</button>
+      </form>
+    </dialog>
+
+    <footer data-screen="menu paused won unsupported" hidden class="fixed inset-x-0 bottom-0 flex justify-center p-4">
       <p
-        class="flex flex-wrap items-center justify-center gap-1.5 font-mono text-[11px] tracking-[0.1em] text-muted-foreground"
+        class="flex flex-wrap items-center justify-center gap-1.5 panel px-3 py-2 font-mono text-[11px] tracking-[0.1em] text-muted-foreground shadow-none retro:text-[8px]"
       >
         <svg width="13" height="12" viewBox="0 0 13 12" aria-hidden="true" class="shrink-0">
           <clipPath id="heart-canarias">

@@ -1,42 +1,127 @@
 import "./style.css";
 import { createControls } from "./input";
-import { DEFAULT_SIZE, generateMaze } from "./lib/maze";
-import { createPlayer, movePlayer } from "./lib/player";
+import { generateMaze, type Maze } from "./lib/maze";
+import { createPlayer, hasReachedGoal, movePlayer, type Player } from "./lib/player";
 import { randomSeed } from "./lib/random";
-import { createRenderer } from "./render/renderer";
+import { loadSettings } from "./lib/settings";
+import { formatTime } from "./lib/time";
+import { createRenderer, type Renderer, type View } from "./render/renderer";
+import { setupSettings } from "./settings-dialog";
+import { applyTheme } from "./theme";
 
-/** a background tab must not teleport the player */
+type Screen = "menu" | "playing" | "paused" | "won" | "unsupported";
+
+/** a slow frame must not teleport the player */
 const MAX_FRAME = 0.1;
 
-const canvas = document.querySelector("canvas")!;
-const menu = document.querySelector<HTMLElement>("#menu")!;
-const renderer = createRenderer(canvas);
-const maze = generateMaze(DEFAULT_SIZE, randomSeed());
-const player = createPlayer(maze);
-const controls = createControls(canvas, (locked) => (menu.hidden = locked));
+const find = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
+const canvas = find<HTMLCanvasElement>("canvas");
+const timer = find("#timer");
+const lockError = find("#lock-error");
 
-document.querySelector("#play")!.addEventListener("click", () => {
-  // the browser refuses for a moment after Esc; the menu stays open to try again
-  controls.lock().catch(() => {});
-});
+let settings = loadSettings();
+applyTheme(settings);
 
-if (renderer) {
-  renderer.setMaze(maze);
+function showScreen(next: Screen) {
+  for (const element of document.querySelectorAll<HTMLElement>("[data-screen]")) {
+    element.hidden = !element.dataset.screen!.split(" ").includes(next);
+  }
+  lockError.hidden = true;
+  find(`section[data-screen="${next}"] .btn-primary`)?.focus();
+}
+
+function run(renderer: Renderer) {
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  let screen: Screen = "menu";
+  let maze: Maze;
+  let player: Player;
+  let elapsed = 0;
+  let last = performance.now();
+  let shownTime = "";
+  let resized = true;
+
+  function goTo(next: Screen) {
+    screen = next;
+    showScreen(next);
+  }
+
+  function newMaze() {
+    const seed = settings.seed || randomSeed();
+    maze = generateMaze(settings.size, seed);
+    player = createPlayer(maze);
+    elapsed = 0;
+    controls.pitch = 0;
+    renderer.setMaze(maze);
+    const size = (maze.width - 1) / 2;
+    for (const element of document.querySelectorAll("[data-maze]")) {
+      element.textContent = `${size} × ${size} · Seed ${seed}`;
+    }
+  }
+
+  const controls = createControls(canvas, (locked) => {
+    if (locked) goTo("playing");
+    else if (screen === "playing") goTo("paused");
+  });
+  controls.sensitivity = settings.sensitivity;
+
+  function capture() {
+    // the browser refuses for about a second after Esc
+    controls.lock().catch(() => (lockError.hidden = false));
+  }
+
+  function menuView(now: number): View {
+    const { x, y } = maze.goal;
+    return { x: x - 1.1, y: y - 1.1, angle: Math.PI / 4 + (calm.matches ? 0 : now * 0.00006), pitch: 0 };
+  }
+
+  function step(milliseconds: number) {
+    elapsed += milliseconds;
+    player.angle += controls.takeTurn();
+    movePlayer(player, maze, controls.move(), Math.min(MAX_FRAME, milliseconds / 1000));
+    const time = formatTime(elapsed);
+    if (time !== shownTime) timer.textContent = shownTime = time;
+    if (!hasReachedGoal(player, maze)) return;
+    find("#final-time").textContent = time;
+    goTo("won");
+    document.exitPointerLock();
+  }
+
+  function frame(now: number) {
+    const milliseconds = Math.max(0, now - last);
+    last = now;
+    if (screen === "playing") step(milliseconds);
+    // paused and won: the last image stays on screen
+    if (screen === "playing" || screen === "menu" || resized) {
+      renderer.render(screen === "menu" ? menuView(now) : { ...player, pitch: controls.pitch }, now / 1000);
+      resized = false;
+    }
+    requestAnimationFrame(frame);
+  }
+
+  setupSettings(settings, (next) => {
+    settings = next;
+    controls.sensitivity = next.sensitivity;
+    applyTheme(next);
+  });
+  document.addEventListener("click", ({ target }) => {
+    const action = target instanceof Element && target.closest<HTMLElement>("[data-action]")?.dataset.action;
+    if (action === "play") {
+      newMaze();
+      capture();
+    } else if (action === "resume") capture();
+    else if (action === "menu") goTo("menu");
+  });
   new ResizeObserver(() => {
-    renderer.resize(
-      Math.round(canvas.clientWidth * devicePixelRatio),
-      Math.round(canvas.clientHeight * devicePixelRatio),
-    );
+    const { clientWidth, clientHeight } = canvas;
+    renderer.resize(Math.round(clientWidth * devicePixelRatio), Math.round(clientHeight * devicePixelRatio));
+    resized = true;
   }).observe(canvas);
 
-  let last = 0;
-  const frame = (now: number) => {
-    const seconds = Math.min(MAX_FRAME, (now - last) / 1000);
-    last = now;
-    player.angle += controls.takeTurn();
-    movePlayer(player, maze, controls.move(), seconds);
-    renderer.render({ ...player, pitch: controls.pitch }, now / 1000);
-    requestAnimationFrame(frame);
-  };
+  newMaze();
+  goTo("menu");
   requestAnimationFrame(frame);
 }
+
+const renderer = createRenderer(canvas);
+if (renderer) run(renderer);
+else showScreen("unsupported");
