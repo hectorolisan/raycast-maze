@@ -70,8 +70,7 @@ export function createRenderer(canvas: HTMLCanvasElement): Renderer | null {
     gl.activeTexture(gl.TEXTURE1);
     // rows of an odd-sized grid are not 4-byte aligned
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-    const pixels = grid.map((square) => square * 255);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, width, width, 0, gl.RED, gl.UNSIGNED_BYTE, pixels);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, width, width, 0, gl.RED, gl.UNSIGNED_BYTE, grid);
   }
 
   function allocateRays() {

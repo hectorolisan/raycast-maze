@@ -3,6 +3,7 @@ import { createControls } from "./input";
 import { generateMaze, type Maze } from "./lib/maze";
 import { createPlayer, hasReachedGoal, movePlayer, type Player } from "./lib/player";
 import { randomSeed } from "./lib/random";
+import { createScaler } from "./lib/scaler";
 import { loadSettings } from "./lib/settings";
 import { formatTime } from "./lib/time";
 import { createRenderer, type Renderer, type View } from "./render/renderer";
@@ -38,7 +39,7 @@ function run(renderer: Renderer) {
   let elapsed = 0;
   let last = performance.now();
   let shownTime = "";
-  let resized = true;
+  let scaler = createScaler();
 
   function goTo(next: Screen) {
     screen = next;
@@ -86,14 +87,23 @@ function run(renderer: Renderer) {
     document.exitPointerLock();
   }
 
+  function draw(now: number) {
+    renderer.render(screen === "menu" ? menuView(now) : { ...player, pitch: controls.pitch }, now / 1000);
+  }
+
+  function fitCanvas() {
+    const ratio = devicePixelRatio * scaler.scale;
+    renderer.resize(Math.round(canvas.clientWidth * ratio), Math.round(canvas.clientHeight * ratio));
+  }
+
   function frame(now: number) {
     const milliseconds = Math.max(0, now - last);
     last = now;
     if (screen === "playing") step(milliseconds);
     // paused and won: the last image stays on screen
-    if (screen === "playing" || screen === "menu" || resized) {
-      renderer.render(screen === "menu" ? menuView(now) : { ...player, pitch: controls.pitch }, now / 1000);
-      resized = false;
+    if (screen === "playing" || screen === "menu") {
+      if (scaler.sample(milliseconds)) fitCanvas();
+      draw(now);
     }
     requestAnimationFrame(frame);
   }
@@ -112,10 +122,12 @@ function run(renderer: Renderer) {
     else if (action === "menu") goTo("menu");
   });
   new ResizeObserver(() => {
-    const { clientWidth, clientHeight } = canvas;
-    renderer.resize(Math.round(clientWidth * devicePixelRatio), Math.round(clientHeight * devicePixelRatio));
-    resized = true;
+    scaler = createScaler();
+    fitCanvas();
+    // resizing clears the canvas: paint before the browser shows it
+    draw(performance.now());
   }).observe(canvas);
+  canvas.addEventListener("webglcontextrestored", () => draw(performance.now()));
 
   newMaze();
   goTo("menu");

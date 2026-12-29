@@ -4,7 +4,8 @@ export const MIN_SIZE = 7;
 export const MAX_SIZE = 101;
 export const DEFAULT_SIZE = 15;
 
-export const WALL = 1;
+/** full white: the grid doubles as the GPU map texture */
+export const WALL = 255;
 
 export interface Maze {
   /** grid squares per side: 2 * size + 1 */

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { clampSize, DEFAULT_SIZE, generateMaze, MAX_SIZE, MIN_SIZE, type Maze } from "./maze";
+import { clampSize, DEFAULT_SIZE, generateMaze, MAX_SIZE, MIN_SIZE, type Maze, WALL } from "./maze";
 
 /** open squares reachable from the start */
 function flood({ grid, width, start }: Maze): Set<number> {
@@ -25,7 +25,10 @@ describe("generateMaze", () => {
     const { grid, width } = generateMaze(MIN_SIZE, "border");
     for (let i = 0; i < width; i++) {
       expect([grid[i], grid[i * width], grid[i * width + width - 1], grid[(width - 1) * width + i]]).toEqual([
-        1, 1, 1, 1,
+        WALL,
+        WALL,
+        WALL,
+        WALL,
       ]);
     }
   });
