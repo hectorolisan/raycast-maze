@@ -49,6 +49,9 @@ after CI passes on `main`. Vite's `base` comes from `PAGES_BASE_PATH` (`/raycast
   it means paused. The timer adds frame time only while playing. Paused and won keep the last frame and skip rendering.
 - **Settings** (`lib/settings.ts` + `settings-dialog.ts`): `sanitizeSettings` is the only way in for storage and form values.
   Form field names match the `Settings` keys. Size and seed apply to the next game.
+- **Sound** (`lib/synth.ts` + `audio.ts`): no audio files; `RECIPES` computes every sound as samples, and tests check the
+  levels. `audio.ts` makes them in small tasks after loading and opens the `AudioContext` on the first click (browsers require
+  it). Two buses: interface sounds go to `master`; wind, birds, steps and the goal go to `world`, silent unless playing.
 - **CSP**: added to `index.html` at build time only (`vite.config.ts`). No inline scripts or `style` attributes in the HTML;
   set dynamic styles from JS.
 - **PWA**: `vite-plugin-pwa` (`autoUpdate`) precaches everything; the service worker only exists in the production build.

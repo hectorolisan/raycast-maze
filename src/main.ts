@@ -1,7 +1,8 @@
 import "./style.css";
+import { createAudio } from "./audio";
 import { createControls } from "./input";
 import { generateMaze, type Maze } from "./lib/maze";
-import { createPlayer, hasReachedGoal, movePlayer, type Player } from "./lib/player";
+import { createPlayer, createStride, hasReachedGoal, movePlayer, type Player } from "./lib/player";
 import { randomSeed } from "./lib/random";
 import { createScaler } from "./lib/scaler";
 import { loadSettings, type Settings } from "./lib/settings";
@@ -13,6 +14,8 @@ type Screen = "menu" | "playing" | "paused" | "won" | "unsupported";
 
 /** a slow frame must not teleport the player */
 const MAX_FRAME = 0.1;
+/** walking into a hedge faster than this makes it rustle */
+const RUSTLE_IMPACT = 1.6;
 
 const find = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
 const canvas = find<HTMLCanvasElement>("canvas");
@@ -31,6 +34,8 @@ function showScreen(next: Screen) {
 }
 
 function run(renderer: Renderer) {
+  const audio = createAudio();
+  const hasStepped = createStride();
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
   let screen: Screen = "menu";
   let maze: Maze;
@@ -39,10 +44,12 @@ function run(renderer: Renderer) {
   let last = performance.now();
   let shownTime = "";
   let scaler = createScaler();
+  let foot = 0.15;
 
   function goTo(next: Screen) {
     screen = next;
     showScreen(next);
+    audio.setWorldActive(next === "playing");
   }
 
   function newMaze() {
@@ -59,12 +66,18 @@ function run(renderer: Renderer) {
   }
 
   const controls = createControls(canvas, (locked) => {
-    if (locked) goTo("playing");
-    else if (screen === "playing") goTo("paused");
+    if (locked) {
+      audio.playInterface(elapsed ? "resume" : "start");
+      goTo("playing");
+    } else if (screen === "playing") {
+      audio.playInterface("pause");
+      goTo("paused");
+    }
   });
   applySettings(settings);
 
-  function applySettings({ sensitivity, crosshair }: Settings) {
+  function applySettings({ sensitivity, crosshair, volume }: Settings) {
+    audio.setVolume(volume);
     controls.sensitivity = sensitivity;
     find("#crosshair use").setAttribute("href", `#crosshair-${crosshair}`);
   }
@@ -82,11 +95,20 @@ function run(renderer: Renderer) {
   function step(milliseconds: number) {
     elapsed += milliseconds;
     player.angle += controls.takeTurn();
-    movePlayer(player, maze, controls.move(), Math.min(MAX_FRAME, milliseconds / 1000));
+    const { distance, impact } = movePlayer(player, maze, controls.move(), Math.min(MAX_FRAME, milliseconds / 1000));
+    if (hasStepped(distance)) {
+      foot = -foot;
+      audio.playWorld("step", foot);
+    }
+    if (impact > RUSTLE_IMPACT) audio.playWorld("rustle");
+    const toGoalX = maze.goal.x - player.x;
+    const toGoalY = maze.goal.y - player.y;
+    audio.followGoal(Math.hypot(toGoalX, toGoalY), Math.atan2(toGoalY, toGoalX) - player.angle);
     const time = formatTime(elapsed);
     if (time !== shownTime) timer.textContent = shownTime = time;
     if (!hasReachedGoal(player, maze)) return;
     find("#final-time").textContent = time;
+    audio.playInterface("win");
     goTo("won");
     document.exitPointerLock();
   }
@@ -116,11 +138,14 @@ function run(renderer: Renderer) {
   setupSettings(settings, (next) => {
     settings = next;
     applySettings(next);
+    audio.playInterface("tick");
     // paused: show the new field of view behind the dialog
     draw(performance.now());
   });
   document.addEventListener("click", ({ target }) => {
-    const action = target instanceof Element && target.closest<HTMLElement>("[data-action]")?.dataset.action;
+    if (!(target instanceof Element)) return;
+    if (target.closest("button, a")) audio.playInterface("click");
+    const action = target.closest<HTMLElement>("[data-action]")?.dataset.action;
     if (action === "play") {
       newMaze();
       capture();

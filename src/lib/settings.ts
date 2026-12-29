@@ -3,6 +3,7 @@ import { clampSize, DEFAULT_SIZE } from "./maze";
 export const CROSSHAIRS = ["dot", "cross", "plus", "square"] as const;
 export const MAX_SEED_LENGTH = 32;
 export const SENSITIVITY = { min: 0.2, max: 3, default: 1 };
+export const VOLUME = { min: 0, max: 100, default: 70 };
 /** horizontal degrees on a 16:9 screen */
 export const FOV = { min: 60, max: 110, default: 80 };
 
@@ -13,6 +14,7 @@ export interface Settings {
   sensitivity: number;
   fov: number;
   crosshair: (typeof CROSSHAIRS)[number];
+  volume: number;
 }
 
 const STORAGE_KEY = "raycast-maze:settings";
@@ -35,6 +37,7 @@ export function sanitizeSettings(input: unknown): Settings {
     sensitivity: inRange(raw.sensitivity, SENSITIVITY),
     fov: inRange(raw.fov, FOV),
     crosshair: oneOf(CROSSHAIRS, raw.crosshair),
+    volume: inRange(raw.volume, VOLUME),
   };
 }
 

@@ -1,5 +1,13 @@
 import { MAX_SIZE, MIN_SIZE } from "./lib/maze";
-import { FOV, MAX_SEED_LENGTH, sanitizeSettings, saveSettings, SENSITIVITY, type Settings } from "./lib/settings";
+import {
+  FOV,
+  MAX_SEED_LENGTH,
+  sanitizeSettings,
+  saveSettings,
+  SENSITIVITY,
+  type Settings,
+  VOLUME,
+} from "./lib/settings";
 
 /** Fills the dialog, then saves and reports every change */
 export function setupSettings(initial: Settings, onChange: (settings: Settings) => void): void {
@@ -9,12 +17,14 @@ export function setupSettings(initial: Settings, onChange: (settings: Settings) 
 
   Object.assign(field<HTMLInputElement>("size"), { min: MIN_SIZE, max: MAX_SIZE });
   Object.assign(field<HTMLInputElement>("sensitivity"), { min: SENSITIVITY.min, max: SENSITIVITY.max });
+  Object.assign(field<HTMLInputElement>("volume"), { min: VOLUME.min, max: VOLUME.max });
   Object.assign(field<HTMLInputElement>("fov"), { min: FOV.min, max: FOV.max });
   field<HTMLInputElement>("seed").maxLength = MAX_SEED_LENGTH;
 
-  function showLabels({ size, sensitivity, fov }: Settings) {
+  function showLabels({ size, sensitivity, fov, volume }: Settings) {
     form.querySelector("#size-value")!.textContent = `${size} × ${size}`;
     form.querySelector("#sensitivity-value")!.textContent = sensitivity.toLocaleString("es-ES");
+    form.querySelector("#volume-value")!.textContent = `${volume} %`;
     form.querySelector("#fov-value")!.textContent = `${fov}°`;
     for (const { style, min, max, valueAsNumber } of form.querySelectorAll<HTMLInputElement>(".slider")) {
       style.setProperty("--fill", `${((valueAsNumber - Number(min)) / (Number(max) - Number(min))) * 100}%`);

@@ -141,16 +141,22 @@
         </p>
 
         <label class="block space-y-2">
-          <span class="flex justify-between font-semibold"
-            >Sensibilidad del ratón <output id="sensitivity-value"></output
-          ></span>
-          <input name="sensitivity" type="range" step="0.1" class="slider" />
+          <span class="flex justify-between font-semibold">Volumen <output id="volume-value"></output></span>
+          <input name="volume" type="range" step="5" class="slider" />
         </label>
 
-        <label class="block space-y-2">
-          <span class="flex justify-between font-semibold">Campo de visión (FOV) <output id="fov-value"></output></span>
-          <input name="fov" type="range" step="1" class="slider" />
-        </label>
+        <div class="grid grid-cols-2 gap-6">
+          <label class="block space-y-2">
+            <span class="flex justify-between font-semibold"
+              >Sensibilidad <output id="sensitivity-value"></output
+            ></span>
+            <input name="sensitivity" type="range" step="0.1" class="slider" />
+          </label>
+          <label class="block space-y-2">
+            <span class="flex justify-between font-semibold">Campo de visión <output id="fov-value"></output></span>
+            <input name="fov" type="range" step="1" class="slider" />
+          </label>
+        </div>
 
         <fieldset>
           <legend class="mb-2 font-semibold">Punto de mira</legend>
