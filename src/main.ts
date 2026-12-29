@@ -51,6 +51,12 @@ function run(renderer: Renderer) {
     audio.setWorldActive(next === "playing");
   }
 
+  function changeTime(setting: Settings["time"]) {
+    const time = resolveTime(setting);
+    renderer.setTime(time);
+    audio.setNight(time === "night");
+  }
+
   function newMaze() {
     const seed = settings.seed || randomSeed();
     maze = generateMaze(settings.size, seed);
@@ -58,7 +64,7 @@ function run(renderer: Renderer) {
     elapsed = 0;
     controls.pitch = 0;
     renderer.setMaze(maze);
-    renderer.setTime(resolveTime(settings.time));
+    changeTime(settings.time);
     const size = (maze.width - 1) / 2;
     for (const element of document.querySelectorAll("[data-maze]")) {
       element.textContent = `${size} × ${size} · Seed ${seed}`;
@@ -138,7 +144,7 @@ function run(renderer: Renderer) {
   }
 
   setupSettings(settings, (next) => {
-    if (next.time !== settings.time) renderer.setTime(resolveTime(next.time));
+    if (next.time !== settings.time) changeTime(next.time);
     settings = next;
     applySettings(next);
     audio.playInterface("tick");

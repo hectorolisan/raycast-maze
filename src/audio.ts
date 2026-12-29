@@ -14,6 +14,8 @@ export interface GameAudio {
   playStep: (pan: number) => void;
   /** 0 to 100 */
   setVolume: (volume: number) => void;
+  /** birds, or crickets at night */
+  setNight: (night: boolean) => void;
   /** wind, birds, steps and the goal only sound while playing */
   setWorldActive: (active: boolean) => void;
   /** goal distance in squares, and its direction in radians from where the player looks */
@@ -85,7 +87,8 @@ export function createAudio(): GameAudio {
   let volume = 0;
   let lastTick = 0;
   let lastUpdate = 0;
-  let nextBird = 0;
+  let nextAnimal = 0;
+  let night = false;
   warmUp();
 
   function open() {
@@ -132,11 +135,14 @@ export function createAudio(): GameAudio {
       volume = (next / 100) ** 2;
       mixer?.master.gain.setTargetAtTime(volume, mixer.context.currentTime, 0.02);
     },
+    setNight(next) {
+      night = next;
+    },
     setWorldActive(active) {
       if (!mixer) return;
       const { context, world } = mixer;
       world.gain.setTargetAtTime(active ? 1 : 0, context.currentTime, active ? 0.4 : 0.06);
-      nextBird = context.currentTime + 2;
+      nextAnimal = context.currentTime + (night ? 0.5 : 2);
     },
     followGoal(distance, direction) {
       if (!mixer) return;
@@ -147,9 +153,9 @@ export function createAudio(): GameAudio {
       const closeness = Math.max(0, 1 - distance / GOAL_RANGE);
       goalGain.gain.setTargetAtTime(closeness ** 2 * 0.16, currentTime, 0.15);
       goalPan.pan.setTargetAtTime(Math.sin(direction) * 0.8, currentTime, 0.1);
-      if (currentTime < nextBird) return;
-      nextBird = currentTime + 3 + Math.random() * 9;
-      play("chirp", world, {
+      if (currentTime < nextAnimal) return;
+      nextAnimal = currentTime + (night ? 0.8 + Math.random() * 2.2 : 3 + Math.random() * 9);
+      play(night ? "cricket" : "chirp", world, {
         pan: Math.random() * 1.8 - 0.9,
         rate: 0.85 + Math.random() * 0.3,
         gain: 0.2 + Math.random() * 0.6,
