@@ -138,15 +138,31 @@
     <dialog
       id="settings"
       aria-labelledby="settings-title"
-      class="m-auto w-full max-w-md overflow-y-auto panel p-6 backdrop:bg-black/50"
+      class="m-auto w-full max-w-lg overflow-y-auto panel p-6 backdrop:bg-black/50"
     >
       <form method="dialog" class="space-y-5">
         <h2 id="settings-title" class="text-2xl">Ajustes</h2>
 
-        <label class="block space-y-2">
-          <span class="flex justify-between font-semibold">Tamaño <output id="size-value"></output></span>
-          <input name="size" type="range" step="2" class="slider" />
-        </label>
+        <div class="grid grid-cols-2 gap-x-6 gap-y-4">
+          <label class="block space-y-2">
+            <span class="flex justify-between font-semibold">Tamaño <output id="size-value"></output></span>
+            <input name="size" type="range" step="2" class="slider" />
+          </label>
+          <label class="block space-y-2">
+            <span class="flex justify-between font-semibold">Volumen <output id="volume-value"></output></span>
+            <input name="volume" type="range" step="5" class="slider" />
+          </label>
+          <label class="block space-y-2">
+            <span class="flex justify-between font-semibold"
+              >Sensibilidad <output id="sensitivity-value"></output
+            ></span>
+            <input name="sensitivity" type="range" step="0.1" class="slider" />
+          </label>
+          <label class="block space-y-2">
+            <span class="flex justify-between font-semibold">Campo de visión <output id="fov-value"></output></span>
+            <input name="fov" type="range" step="1" class="slider" />
+          </label>
+        </div>
 
         <label class="block space-y-2">
           <span class="font-semibold">Seed</span>
@@ -165,23 +181,79 @@
           próxima partida.
         </p>
 
-        <label class="block space-y-2">
-          <span class="flex justify-between font-semibold">Volumen <output id="volume-value"></output></span>
-          <input name="volume" type="range" step="5" class="slider" />
-        </label>
-
-        <div class="grid grid-cols-2 gap-6">
-          <label class="block space-y-2">
-            <span class="flex justify-between font-semibold"
-              >Sensibilidad <output id="sensitivity-value"></output
-            ></span>
-            <input name="sensitivity" type="range" step="0.1" class="slider" />
-          </label>
-          <label class="block space-y-2">
-            <span class="flex justify-between font-semibold">Campo de visión <output id="fov-value"></output></span>
-            <input name="fov" type="range" step="1" class="slider" />
-          </label>
-        </div>
+        <fieldset>
+          <legend class="mb-2 font-semibold">Momento del día</legend>
+          <div class="grid grid-cols-4 gap-2">
+            <label class="option">
+              <input type="radio" name="time" value="day" class="sr-only" />
+              <svg
+                class="size-6"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0-8 0M12 3v1M12 20v1M3 12h1M20 12h1M5.6 5.6l.7.7M17.7 17.7l.7.7M5.6 18.4l.7-.7M17.7 6.3l.7-.7"
+                />
+              </svg>
+              Día
+            </label>
+            <label class="option">
+              <input type="radio" name="time" value="evening" class="sr-only" />
+              <svg
+                class="size-6"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M3 18h18M7 18a5 5 0 0 1 10 0M12 8v1M4.9 10.9l.7.7M19.1 10.9l-.7.7M7 22h10" />
+              </svg>
+              Tarde
+            </label>
+            <label class="option">
+              <input type="radio" name="time" value="night" class="sr-only" />
+              <svg
+                class="size-6"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.500 10.500z" />
+              </svg>
+              Noche
+            </label>
+            <label class="option">
+              <input type="radio" name="time" value="random" class="sr-only" />
+              <svg
+                class="size-6"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  d="M3 7h3c4 0 6 10 10 10h5M3 17h3c1.500 0 2.700-1.300 3.700-3M13 9.500C14 8 15 7 16 7h5M18 4l3 3-3 3M18 14l3 3-3 3"
+                />
+              </svg>
+              Aleatorio
+            </label>
+          </div>
+        </fieldset>
 
         <fieldset>
           <legend class="mb-2 font-semibold">Punto de mira</legend>

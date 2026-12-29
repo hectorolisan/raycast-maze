@@ -2,7 +2,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import { DEFAULT_SIZE, MAX_SIZE } from "./maze";
 import { loadSettings, sanitizeSettings, saveSettings } from "./settings";
 
-const defaults = { size: DEFAULT_SIZE, seed: "", sensitivity: 1, fov: 80, crosshair: "dot", volume: 70 };
+const defaults = { size: DEFAULT_SIZE, seed: "", sensitivity: 1, fov: 80, crosshair: "dot", volume: 70, time: "day" };
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -13,7 +13,16 @@ test.each([null, undefined, 7, "text", [], {}])("%j gives the defaults", (input)
 test("keeps valid values and fixes the rest", () => {
   const seed = `  ${"x".repeat(50)}`;
   expect(
-    sanitizeSettings({ size: "9999", seed, sensitivity: -4, fov: 500, crosshair: "plus", volume: "0", ui: "retro" }),
+    sanitizeSettings({
+      size: "9999",
+      seed,
+      sensitivity: -4,
+      fov: 500,
+      crosshair: "plus",
+      volume: "0",
+      time: "random",
+      ui: "retro",
+    }),
   ).toEqual({
     size: MAX_SIZE,
     seed: "x".repeat(32),
@@ -21,10 +30,11 @@ test("keeps valid values and fixes the rest", () => {
     fov: 110,
     crosshair: "plus",
     volume: 0,
+    time: "random",
   });
-  expect(sanitizeSettings({ size: "abc", sensitivity: "abc", fov: "abc", crosshair: "star", seed: { a: 1 } })).toEqual(
-    defaults,
-  );
+  expect(
+    sanitizeSettings({ size: "abc", sensitivity: "abc", fov: "abc", crosshair: "star", time: "noon", seed: { a: 1 } }),
+  ).toEqual(defaults);
 });
 
 test("survives a save and load", () => {
@@ -33,7 +43,7 @@ test("survives a save and load", () => {
     getItem: (key: string) => store.get(key) ?? null,
     setItem: (key: string, value: string) => store.set(key, value),
   });
-  const settings = sanitizeSettings({ size: 31, seed: "hola", fov: 95, crosshair: "square" });
+  const settings = sanitizeSettings({ size: 31, seed: "hola", fov: 95, crosshair: "square", time: "night" });
   saveSettings(settings);
   expect(loadSettings()).toEqual(settings);
   store.set([...store.keys()][0], "{broken");
