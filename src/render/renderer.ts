@@ -1,3 +1,4 @@
+import { type Light, LIGHTS, type TimeOfDay } from "../lib/light";
 import type { Maze } from "../lib/maze";
 import { castRays, halfHeightOf, RAY_STRIDE } from "../lib/raycast";
 import { FRAGMENT_SHADER, VERTEX_SHADER } from "./shaders";
@@ -15,6 +16,7 @@ export interface View {
 
 export interface Renderer {
   setMaze: (maze: Maze) => void;
+  setTime: (time: TimeOfDay) => void;
   /** size in device pixels */
   resize: (width: number, height: number) => void;
   render: (view: View, seconds: number) => void;
@@ -64,6 +66,8 @@ export function createRenderer(canvas: HTMLCanvasElement): Renderer | null {
   if (!context) return null;
   const gl = context;
 
+  let program: WebGLProgram;
+  let light: Light = LIGHTS.day;
   let maze: Maze | undefined;
   let rays = new Float32Array(0);
   let uniforms = {} as Record<(typeof UNIFORMS)[number], WebGLUniformLocation | null>;
@@ -81,8 +85,16 @@ export function createRenderer(canvas: HTMLCanvasElement): Renderer | null {
     gl.viewport(0, 0, canvas.width, canvas.height);
   }
 
+  function applyLight() {
+    for (const [name, value] of Object.entries(light)) {
+      const location = gl.getUniformLocation(program, name);
+      if (typeof value === "number") gl.uniform1f(location, value);
+      else gl.uniform3fv(location, value);
+    }
+  }
+
   function setup() {
-    const program = createProgram(gl);
+    program = createProgram(gl);
     gl.useProgram(program);
     for (const [unit, name] of ["uRays", "uGrid", "uLeaves", "uGravel"].entries()) {
       gl.uniform1i(gl.getUniformLocation(program, name), unit);
@@ -103,6 +115,7 @@ export function createRenderer(canvas: HTMLCanvasElement): Renderer | null {
       gl.generateMipmap(gl.TEXTURE_2D);
       if (anisotropic) gl.texParameterf(gl.TEXTURE_2D, anisotropic.TEXTURE_MAX_ANISOTROPY_EXT, 4);
     }
+    applyLight();
     if (canvas.width) allocateRays();
     if (maze) uploadMaze(maze);
   }
@@ -116,6 +129,10 @@ export function createRenderer(canvas: HTMLCanvasElement): Renderer | null {
     setMaze(next) {
       maze = next;
       uploadMaze(next);
+    },
+    setTime(time) {
+      light = LIGHTS[time];
+      applyLight();
     },
     resize(width, height) {
       if (canvas.width === width && canvas.height === height) return;

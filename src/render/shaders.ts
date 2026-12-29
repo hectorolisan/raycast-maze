@@ -21,16 +21,21 @@ uniform float uPitch;
 uniform float uHalfHeight; // half the vertical field of view, as a slope
 uniform vec2 uGoal;
 uniform float uTime;
+// time of day, see lib/light.ts
+uniform vec3 uSun;
+uniform vec3 uSunlight;
+uniform vec3 uSkylight;
+uniform vec3 uHaze;
+uniform vec3 uZenith;
+uniform vec3 uCloud;
+uniform vec3 uGlow;
+uniform float uNight;
 
 out vec4 fragment;
 
 const float WALL = 1.1;
 const float EYE = 0.56;
 const float FRINGE = 0.07;            // loose leaves above the wall
-const vec3 SUN = vec3(0.541, 0.361, 0.760);
-const vec3 SUNLIGHT = vec3(3.1, 2.75, 1.9);
-const vec3 SKYLIGHT = vec3(0.20, 0.27, 0.24);
-const vec3 HAZE = vec3(0.58, 0.72, 0.80);
 const vec3 GOLD = vec3(1.0, 0.72, 0.22);
 
 bool isWall(vec2 square) {
@@ -42,18 +47,18 @@ float enclosure(vec2 position) {
   return texture(uGrid, position / vec2(textureSize(uGrid, 0))).r;
 }
 
-// walks the map towards the sun until the ray clears the hedges. SUN.xy must stay positive
+// walks the map towards the sun until the ray clears the hedges. uSun.xy must stay positive
 float sunVisibility(vec3 point, float raggedness) {
-  float reach = (WALL - point.z) / SUN.z;
+  float reach = (WALL - point.z) / uSun.z;
   vec2 square = floor(point.xy);
-  vec2 next = (square + 1.0 - point.xy) / SUN.xy;
-  for (int i = 0; i < 4; i++) {
+  vec2 next = (square + 1.0 - point.xy) / uSun.xy;
+  for (int i = 0; i < 6; i++) {
     bool alongX = next.x < next.y;
     float travelled = alongX ? next.x : next.y;
     if (travelled > reach) return 1.0;
-    if (alongX) { square.x += 1.0; next.x += 1.0 / SUN.x; }
-    else { square.y += 1.0; next.y += 1.0 / SUN.y; }
-    if (isWall(square)) return smoothstep(WALL - 0.12, WALL, point.z + travelled * SUN.z + raggedness);
+    if (alongX) { square.x += 1.0; next.x += 1.0 / uSun.x; }
+    else { square.y += 1.0; next.y += 1.0 / uSun.y; }
+    if (isWall(square)) return smoothstep(WALL - 0.12, WALL, point.z + travelled * uSun.z + raggedness);
   }
   return 1.0;
 }
@@ -74,18 +79,35 @@ float noise(vec2 p) {
   return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + 1.0), f.x), f.y);
 }
 
+// one star at most per cell of a flattened sky
+float stars(vec3 view) {
+  vec2 plane = view.xy / (1.0 + max(view.z, 0.0)) * 90.0;
+  vec2 cell = floor(plane);
+  float seed = hash(cell);
+  if (seed < 0.93) return 0.0;
+  vec2 center = 0.2 + 0.6 * vec2(hash(cell + 17.0), hash(cell + 43.0));
+  float size = 0.08 + 0.10 * hash(cell + 71.0);
+  return smoothstep(size, 0.0, length(plane - cell - center)) * (0.4 + 14.0 * (seed - 0.93)) * smoothstep(0.0, 0.3, view.z);
+}
+
 vec3 sky(vec3 ray) {
   vec3 view = normalize(ray);
-  vec3 color = mix(HAZE, vec3(0.10, 0.28, 0.60), pow(clamp(view.z, 0.0, 1.0), 0.55));
+  vec3 color = mix(uHaze, uZenith, pow(clamp(view.z, 0.0, 1.0), 0.55));
   vec2 plane = view.xy / (view.z + 0.12) * 1.6 + uTime * 0.006;
   float cloud = 0.0;
   for (float weight = 0.5; weight > 0.05; weight *= 0.5) {
     cloud += noise(plane) * weight;
     plane = mat2(1.6, 1.2, -1.2, 1.6) * plane + 7.3;
   }
-  color = mix(color, vec3(0.95), smoothstep(0.48, 0.80, cloud) * smoothstep(0.0, 0.25, view.z) * 0.8);
-  float glow = max(dot(view, SUN), 0.0);
-  return color + vec3(1.0, 0.85, 0.6) * (pow(glow, 24.0) * 0.35 + pow(glow, 900.0) * 4.0);
+  float cover = smoothstep(0.48, 0.80, cloud) * smoothstep(0.0, 0.25, view.z) * 0.8;
+  color = mix(color, uCloud, cover);
+  float glow = max(dot(view, uSun), 0.0);
+  color += uGlow * (pow(glow, 24.0) * 0.35 + pow(glow, 900.0) * 4.0 * (1.0 - uNight));
+  if (uNight > 0.0) {
+    float moon = smoothstep(0.99955, 0.99970, glow);
+    color += (stars(view) * (1.0 - moon) + vec3(1.5, 1.6, 1.7) * moon * mix(0.35, 1.0, noise(view.xy * 70.0))) * (1.0 - cover) * uNight;
+  }
+  return color;
 }
 
 void main() {
@@ -120,7 +142,7 @@ void main() {
     albedo = mix(albedo, leafColor(leaf), smoothstep(0.30, 0.44, closed + (leaf.r - 0.45) * 0.25));
     float sun = sunVisibility(vec3(ground, 0.0), (leaf.r - 0.5) * 0.12);
     float open = 1.0 - smoothstep(0.0, 0.75, closed);
-    color = albedo * (SUNLIGHT * SUN.z * sun + SKYLIGHT * (0.12 + 0.88 * open));
+    color = albedo * (uSunlight * uSun.z * sun + uSkylight * (0.12 + 0.88 * open));
     float ring = abs(length(ground - uGoal) - 0.55);
     color += GOLD * (exp(-ring * 28.0) * 1.6 + exp(-ring * 6.0) * 0.25) * (0.85 + 0.15 * sin(uTime * 2.0));
   } else if (height < WALL || height < fringe) {
@@ -137,19 +159,19 @@ void main() {
     float corner = 1.0 - smoothstep(0.0, 0.5, enclosure(position + normal * 0.48));
     float rise = clamp(height / WALL, 0.0, 1.0);
     float bump = leaf.r - 0.45;
-    float direct = max(dot(normal, SUN.xy) + bump * 0.5, 0.0) * step(0.0, dot(normal, SUN.xy));
+    float direct = max(dot(normal, uSun.xy) + bump * 0.5, 0.0) * step(0.0, dot(normal, uSun.xy));
     if (direct > 0.0) direct *= sunVisibility(vec3(position, height), bump * 0.25);
     // the trimmed top always catches the sun
     float rim = smoothstep(WALL - 0.13, WALL + 0.02, height + bump * 0.16);
     direct = max(direct, rim * 0.8);
     float ambient = (0.12 + 0.88 * rise * rise) * (0.45 + 0.55 * corner);
-    color = leafColor(leaf) * (SUNLIGHT * direct + SKYLIGHT * ambient);
+    color = leafColor(leaf) * (uSunlight * direct + uSkylight * ambient);
   } else {
     depth = 1e6;
     color = sky(vec3(ray, slope));
   }
 
-  if (depth < 1e6) color = mix(HAZE * 0.75, color, exp(-depth * depth * 0.0011));
+  if (depth < 1e6) color = mix(uHaze * 0.75, color, exp(-depth * depth * 0.0011));
 
   // light beam on the goal, seen above the hedges
   vec2 toGoal = uGoal - uEye;

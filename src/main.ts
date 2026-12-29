@@ -1,6 +1,7 @@
 import "./style.css";
 import { createAudio } from "./audio";
 import { createControls } from "./input";
+import { resolveTime } from "./lib/light";
 import { generateMaze, type Maze } from "./lib/maze";
 import { createPlayer, createStride, hasReachedGoal, movePlayer, type Player } from "./lib/player";
 import { randomSeed } from "./lib/random";
@@ -57,6 +58,7 @@ function run(renderer: Renderer) {
     elapsed = 0;
     controls.pitch = 0;
     renderer.setMaze(maze);
+    renderer.setTime(resolveTime(settings.time));
     const size = (maze.width - 1) / 2;
     for (const element of document.querySelectorAll("[data-maze]")) {
       element.textContent = `${size} × ${size} · Seed ${seed}`;
@@ -136,10 +138,11 @@ function run(renderer: Renderer) {
   }
 
   setupSettings(settings, (next) => {
+    if (next.time !== settings.time) renderer.setTime(resolveTime(next.time));
     settings = next;
     applySettings(next);
     audio.playInterface("tick");
-    // paused: show the new field of view behind the dialog
+    // paused: show the new field of view and light behind the dialog
     draw(performance.now());
   });
   document.addEventListener("click", ({ target }) => {

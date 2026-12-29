@@ -1,6 +1,8 @@
+import { TIMES_OF_DAY } from "./light";
 import { clampSize, DEFAULT_SIZE } from "./maze";
 
 export const CROSSHAIRS = ["dot", "cross", "plus", "square"] as const;
+export const TIMES = [...TIMES_OF_DAY, "random"] as const;
 export const MAX_SEED_LENGTH = 32;
 export const SENSITIVITY = { min: 0.2, max: 3, default: 1 };
 export const VOLUME = { min: 0, max: 100, default: 70 };
@@ -15,6 +17,8 @@ export interface Settings {
   fov: number;
   crosshair: (typeof CROSSHAIRS)[number];
   volume: number;
+  /** random: a new one every game */
+  time: (typeof TIMES)[number];
 }
 
 const STORAGE_KEY = "raycast-maze:settings";
@@ -38,6 +42,7 @@ export function sanitizeSettings(input: unknown): Settings {
     fov: inRange(raw.fov, FOV),
     crosshair: oneOf(CROSSHAIRS, raw.crosshair),
     volume: inRange(raw.volume, VOLUME),
+    time: oneOf(TIMES, raw.time),
   };
 }
 
