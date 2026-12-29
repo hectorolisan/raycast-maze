@@ -23,6 +23,21 @@ after CI passes on `main`. Vite's `base` comes from `PAGES_BASE_PATH` (`/raycast
 
 ## Architecture
 
+`src/lib` is pure logic with tests next to it; `src/render` and `src/input.ts` touch the browser; `src/main.ts` wires them.
+
+- **Maze** (`lib/maze.ts`): `size` counts corridors per side and is always odd, so there is one exact center. The grid is
+  `2 * size + 1` squares wide, row-major in a `Uint8Array`, always closed by an outer wall (the raycaster has no bounds
+  checks and relies on it). Randomness comes from `size` + seed through `createRandom`; an inline snapshot guards the
+  output, because changing the algorithm breaks every seed players have shared.
+- **Raycasting** (`lib/raycast.ts` + `render/`): the CPU casts one ray per screen column (DDA) into a `Float32Array`
+  (`RAY_STRIDE` floats: distance, position along the wall, face). `renderer.ts` uploads it as a one-row `RGBA32F` texture and
+  draws one triangle; the fragment shader turns each column into wall, floor or sky. `FACE` values are injected into the
+  shader source; `HALF_HEIGHT` is the vertical field of view shared by both sides.
+- **Lighting** (`render/shaders.ts`): the maze is also a texture (`uGrid`). Nearest reads walk towards the sun for shadows
+  (`SUN.xy` must stay positive); linear reads give soft occlusion near walls. Leaf and gravel textures are drawn once at
+  startup with Canvas 2D (`render/textures.ts`) and hold data (brightness, hue), not colors.
+- **Movement** (`lib/player.ts`): speeds are in squares per second and independent of the frame rate; long moves are split
+  so nobody crosses a wall.
 - **UI styles**: `src/style.css` defines the same shadcn-style tokens three times, selected by `data-ui` on `<html>`:
   `garden` (default), `tokens` (shared with other hectorolisan apps, with `.dark` and `--primary-*`) and `retro`. Use tokens,
   never hardcoded colors. `theme(static)` keeps every Tailwind color variable available at runtime for the primary color.
