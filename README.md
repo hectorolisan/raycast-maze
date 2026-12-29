@@ -11,6 +11,10 @@ First-person **hedge maze** for the browser: a different maze every game, and on
 - **Vitest** — unit tests.
 - **pnpm** — package manager.
 
+> Live demo: [hectorolisan.github.io/raycast-maze](https://hectorolisan.github.io/raycast-maze/)
+
+![cover](./public/cover.webp)
+
 ## Features
 
 - **New maze every game**, always with a way to the center, where a golden light marks the goal.
@@ -29,7 +33,41 @@ First-person **hedge maze** for the browser: a different maze every game, and on
 
 The maze is a flat 2D grid of walls and open squares. For every screen column the CPU casts one ray from the player, finds the
 wall it hits and its distance: far walls become short lines, near walls tall ones. The GPU then paints each column with leaves,
-sunlight, shadows and haze.
+sunlight, shadows and haze. On slow GPUs the game lowers its own resolution to stay smooth.
+
+## Project Structure
+
+```
+/
+├── public/
+│   ├── cover.webp
+│   └── favicon.svg
+├── src/
+│   ├── lib/                    # Pure logic, tests next to each file
+│   │   ├── maze.ts             # Seeded maze generator
+│   │   ├── player.ts           # Movement, collisions, goal check
+│   │   ├── random.ts           # Seeded PRNG and random seeds
+│   │   ├── raycast.ts          # One ray per screen column (DDA)
+│   │   ├── scaler.ts           # Resolution scaling for slow GPUs
+│   │   ├── settings.ts         # Settings validation and storage
+│   │   └── time.ts             # Timer format
+│   ├── render/
+│   │   ├── renderer.ts         # WebGL2 setup and frame drawing
+│   │   ├── shaders.ts          # Walls, floor, sky and lighting
+│   │   └── textures.ts         # Leaf and gravel textures
+│   ├── input.ts                # Keyboard and mouse capture
+│   ├── main.ts                 # Screens and game loop
+│   ├── settings-dialog.ts      # Settings form
+│   ├── style.css               # Tailwind + design tokens of the three styles
+│   └── theme.ts                # Applies UI style, mode and primary color
+├── .github/workflows/          # CI, Pages deploy
+├── AGENTS.md
+├── index.html                  # Every screen, as static HTML
+├── LICENSE
+├── package.json
+├── vite.config.ts              # Base path, PWA, CSP
+└── README.md
+```
 
 ## Available Scripts
 
