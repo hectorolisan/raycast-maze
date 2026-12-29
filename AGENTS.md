@@ -47,7 +47,7 @@ after CI passes on `main`. Vite's `base` comes from `PAGES_BASE_PATH` (`/raycast
   so nobody crosses a wall.
 - **Screens** (`index.html` + `main.ts`): every screen is static HTML tagged with `data-screen` (space-separated list of
   screens where it shows); buttons use `data-action`. The menu is a title screen over the live maze: `menuView` circles
-  the goal and keeps it to the right of the title. Pointer Lock drives the game: capturing the mouse means playing, losing
+  the goal, right behind the title. Pointer Lock drives the game: capturing the mouse means playing, losing
   it means paused. The timer adds frame time only while playing. Paused and won keep the last frame and skip rendering.
 - **Settings** (`lib/settings.ts` + `settings-dialog.ts`): `sanitizeSettings` is the only way in for storage and form values.
   Form field names match the `Settings` keys. Size and seed apply to the next game; `time: "random"` picks again on every game.

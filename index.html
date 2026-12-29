@@ -56,9 +56,9 @@
       <section
         data-screen="menu"
         hidden
-        class="absolute inset-0 flex flex-col justify-center-safe gap-[min(2.5rem,5vh)] overflow-y-auto bg-linear-to-r from-black/85 via-black/55 to-transparent px-8 pt-8 pb-24 max-sm:to-black/55 sm:px-16 md:pb-8 lg:px-24"
+        class="absolute inset-0 flex flex-col items-center justify-center-safe gap-[min(2.5rem,5vh)] overflow-y-auto bg-radial from-black/75 via-black/50 to-black/15 px-8 pt-8 pb-24 text-center max-sm:to-black/50"
       >
-        <h1 class="title-screen">Raycast <br />Maze</h1>
+        <h1 class="title-screen">Raycast <br class="[@media(height<600px)]:hidden" />Maze</h1>
         <div class="grid w-full max-w-72 gap-3">
           <button type="button" data-action="play" class="btn-primary h-14 text-lg">
             <svg class="size-4" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
@@ -68,7 +68,7 @@
           </button>
           <button type="button" data-action="settings" class="btn h-12 bg-card/70">Ajustes</button>
         </div>
-        <dl class="flex flex-wrap items-end gap-x-10 gap-y-6 text-sm">
+        <dl class="flex flex-wrap items-end justify-center gap-x-10 gap-y-6 text-sm">
           <div class="flex flex-col-reverse items-center gap-2">
             <dt>Moverse</dt>
             <dd class="grid grid-cols-3 gap-1">
@@ -285,11 +285,7 @@
       </form>
     </dialog>
 
-    <footer
-      data-screen="menu paused won unsupported"
-      hidden
-      class="fixed inset-x-0 bottom-0 flex justify-center p-4 md:justify-end"
-    >
+    <footer data-screen="menu paused won unsupported" hidden class="fixed inset-x-0 bottom-0 flex justify-center p-4">
       <p
         class="flex flex-wrap items-center justify-center gap-1.5 panel px-3 py-2 font-mono text-[11px] tracking-[0.1em] text-muted-foreground shadow-none"
       >
