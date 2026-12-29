@@ -74,6 +74,18 @@ function chirp() {
   );
 }
 
+/** One insect: the same short trill again and again */
+function cricket() {
+  const frequency = between(4100, 5000);
+  const pulse = between(0.032, 0.042);
+  const pulses = Math.floor(between(3, 6));
+  const rest = between(0.3, 0.45);
+  return render(2, 0.3, (time) => {
+    const beat = time % rest;
+    return beat < pulse * pulses ? wave(frequency * time) * Math.sin((Math.PI * beat) / pulse) ** 2 : 0;
+  });
+}
+
 /** Notes one after another, with soft bell overtones */
 function chime(frequencies: number[], gap: number, decay: number, peak: number) {
   return render(gap * frequencies.length + decay * 4, peak, (time) =>
@@ -100,6 +112,7 @@ export const RECIPES = {
   pause: () => [chime([523.25, 349.23], 0.08, 0.14, 0.32)],
   resume: () => [chime([349.23, 523.25], 0.08, 0.14, 0.32)],
   chirp: () => variants(5, chirp),
+  cricket: () => variants(4, cricket),
   win: () => [chime([523.25, 659.25, 783.99, 1046.5], 0.13, 0.42, 0.55)],
 };
 
