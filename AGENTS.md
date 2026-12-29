@@ -38,6 +38,14 @@ after CI passes on `main`. Vite's `base` comes from `PAGES_BASE_PATH` (`/raycast
   startup with Canvas 2D (`render/textures.ts`) and hold data (brightness, hue), not colors.
 - **Movement** (`lib/player.ts`): speeds are in squares per second and independent of the frame rate; long moves are split
   so nobody crosses a wall.
+- **Screens** (`index.html` + `main.ts`): every screen is static HTML tagged with `data-screen` (space-separated list of
+  screens where it shows); buttons use `data-action`. Pointer Lock drives the game: capturing the mouse means playing, losing
+  it means paused. The timer adds frame time only while playing. Paused and won keep the last frame and skip rendering.
+- **Settings** (`lib/settings.ts` + `settings-dialog.ts`): `sanitizeSettings` is the only way in for storage and form values.
+  Form field names match the `Settings` keys. Size and seed apply to the next game.
+- **CSP**: added to `index.html` at build time only (`vite.config.ts`). No inline scripts or `style` attributes in the HTML;
+  set dynamic styles from JS.
+- **PWA**: `vite-plugin-pwa` (`autoUpdate`) precaches everything; the service worker only exists in the production build.
 - **UI styles**: `src/style.css` defines the same shadcn-style tokens three times, selected by `data-ui` on `<html>`:
   `garden` (default), `tokens` (shared with other hectorolisan apps, with `.dark` and `--primary-*`) and `retro`. Use tokens,
   never hardcoded colors. `theme(static)` keeps every Tailwind color variable available at runtime for the primary color.
