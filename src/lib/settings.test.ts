@@ -2,7 +2,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import { DEFAULT_SIZE, MAX_SIZE } from "./maze";
 import { loadSettings, sanitizeSettings, saveSettings } from "./settings";
 
-const defaults = { size: DEFAULT_SIZE, seed: "", sensitivity: 1, fov: 80, crosshair: "dot" };
+const defaults = { size: DEFAULT_SIZE, seed: "", sensitivity: 1, fov: 80, crosshair: "dot", volume: 70 };
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -12,12 +12,15 @@ test.each([null, undefined, 7, "text", [], {}])("%j gives the defaults", (input)
 
 test("keeps valid values and fixes the rest", () => {
   const seed = `  ${"x".repeat(50)}`;
-  expect(sanitizeSettings({ size: "9999", seed, sensitivity: -4, fov: 500, crosshair: "plus", ui: "retro" })).toEqual({
+  expect(
+    sanitizeSettings({ size: "9999", seed, sensitivity: -4, fov: 500, crosshair: "plus", volume: "0", ui: "retro" }),
+  ).toEqual({
     size: MAX_SIZE,
     seed: "x".repeat(32),
     sensitivity: 0.2,
     fov: 110,
     crosshair: "plus",
+    volume: 0,
   });
   expect(sanitizeSettings({ size: "abc", sensitivity: "abc", fov: "abc", crosshair: "star", seed: { a: 1 } })).toEqual(
     defaults,
