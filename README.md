@@ -11,8 +11,6 @@ First-person **hedge maze** for the browser: a different maze every game, and on
 - **Vitest** — unit tests.
 - **pnpm** — package manager.
 
-> Live demo: [hectorolisan.github.io/raycast-maze](https://hectorolisan.github.io/raycast-maze/)
-
 ![cover](./public/cover.webp)
 
 ## Features
