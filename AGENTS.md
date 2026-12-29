@@ -32,7 +32,7 @@ after CI passes on `main`. Vite's `base` comes from `PAGES_BASE_PATH` (`/raycast
 - **Raycasting** (`lib/raycast.ts` + `render/`): the CPU casts one ray per screen column (DDA) into a `Float32Array`
   (`RAY_STRIDE` floats: distance, position along the wall, face). `renderer.ts` uploads it as a one-row `RGBA32F` texture and
   draws one triangle; the fragment shader turns each column into wall, floor or sky. `FACE` values are injected into the
-  shader source; `HALF_HEIGHT` is the vertical field of view shared by both sides.
+  shader source. The FOV setting is horizontal degrees at 16:9; `halfHeightOf` turns it into the view plane used by both sides.
 - **Lighting** (`render/shaders.ts`): the maze is also a texture (`uGrid`). Nearest reads walk towards the sun for shadows
   (`SUN.xy` must stay positive); linear reads give soft occlusion near walls. Leaf and gravel textures are drawn once at
   startup with Canvas 2D (`render/textures.ts`) and hold data (brightness, hue), not colors.
@@ -49,9 +49,9 @@ after CI passes on `main`. Vite's `base` comes from `PAGES_BASE_PATH` (`/raycast
 - **CSP**: added to `index.html` at build time only (`vite.config.ts`). No inline scripts or `style` attributes in the HTML;
   set dynamic styles from JS.
 - **PWA**: `vite-plugin-pwa` (`autoUpdate`) precaches everything; the service worker only exists in the production build.
-- **UI styles**: `src/style.css` defines the same shadcn-style tokens three times, selected by `data-ui` on `<html>`:
-  `garden` (default), `tokens` (shared with other hectorolisan apps, with `.dark` and `--primary-*`) and `retro`. Use tokens,
-  never hardcoded colors. `theme(static)` keeps every Tailwind color variable available at runtime for the primary color.
+- **UI**: `src/style.css` holds the shadcn-style tokens of the only style, a dark garden. Use tokens, never hardcoded colors.
+- **Crosshair**: each shape is a `<symbol id="crosshair-…">` in `index.html`, used by the HUD and the settings. A new shape needs
+  the symbol, its option in the form and its id in `CROSSHAIRS`.
 
 ## Conventions
 

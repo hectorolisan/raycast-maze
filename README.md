@@ -4,7 +4,7 @@ First-person **hedge maze** for the browser: a different maze every game, and on
 
 - **Vite 8** + **TypeScript 7** — static page, no framework, no backend.
 - **WebGL2** — shades the walls, floor and sky found by the raycaster, no 3D library.
-- **Tailwind CSS 4** — three switchable UI styles.
+- **Tailwind CSS 4** — styles and design tokens.
 - **vite-plugin-pwa** — installable, works offline.
 - **Fontsource** — self-hosted fonts.
 - **Oxlint** + **Prettier** — linting and formatting.
@@ -21,7 +21,8 @@ First-person **hedge maze** for the browser: a different maze every game, and on
 - **Size** from 7 × 7 to 101 × 101 corridors.
 - **Seed**: the same seed and size always give the same maze, to repeat it or race a friend.
 - **Timer** that stops while the game is paused.
-- **Three UI styles**: dark garden, classic (light/dark with a primary color) and 90s retro.
+- **Field of view** from 60° to 110°, and mouse sensitivity.
+- **Crosshair**: dot, cross, plus or square.
 
 | Control   | Action |
 | :-------- | :----- |
@@ -58,8 +59,7 @@ sunlight, shadows and haze. On slow GPUs the game lowers its own resolution to s
 │   ├── input.ts                # Keyboard and mouse capture
 │   ├── main.ts                 # Screens and game loop
 │   ├── settings-dialog.ts      # Settings form
-│   ├── style.css               # Tailwind + design tokens of the three styles
-│   └── theme.ts                # Applies UI style, mode and primary color
+│   └── style.css               # Tailwind + design tokens
 ├── .github/workflows/          # CI, Pages deploy
 ├── AGENTS.md
 ├── index.html                  # Every screen, as static HTML

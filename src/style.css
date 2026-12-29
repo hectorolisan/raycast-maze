@@ -1,13 +1,9 @@
-@import "tailwindcss" theme(static);
+@import "tailwindcss";
 @import "@fontsource/poppins/latin-400.css";
 @import "@fontsource/poppins/latin-600.css";
 @import "@fontsource-variable/bricolage-grotesque/opsz.css";
 @import "@fontsource/geist-mono/latin-400.css";
-@import "@fontsource/press-start-2p/latin-400.css";
 
-@custom-variant retro (&:where([data-ui="retro"], [data-ui="retro"] *));
-
-/* garden: default */
 :root {
   color-scheme: dark;
   --background: #0b1409;
@@ -20,57 +16,11 @@
   --primary-foreground: #142008;
   --panel-radius: 1.25rem;
   --control-radius: 0.75rem;
-  --ui-sans: "Poppins", system-ui, sans-serif;
-  --ui-heading: "Bricolage Grotesque Variable", system-ui, sans-serif;
-  --ui-mono: "Geist Mono", ui-monospace, monospace;
 }
 
 /* opaque: the menu text must not show through */
-[data-ui="garden"] dialog {
+dialog {
   --card: #0d180a;
-}
-
-/* tokens: shared with hectorolisan's apps; lib/theme.ts sets --primary-* */
-[data-ui="tokens"] {
-  color-scheme: light;
-  --background: var(--color-neutral-50);
-  --foreground: var(--color-neutral-950);
-  --card: var(--color-white);
-  --muted: var(--color-neutral-100);
-  --muted-foreground: var(--color-neutral-500);
-  --border: var(--color-neutral-200);
-  --primary: var(--primary-light, var(--color-teal-600));
-  --primary-foreground: var(--primary-fg-light, var(--color-white));
-  --panel-radius: 0.75rem;
-  --control-radius: 0.5rem;
-}
-
-[data-ui="tokens"].dark {
-  color-scheme: dark;
-  --background: var(--color-neutral-950);
-  --foreground: var(--color-neutral-50);
-  --card: var(--color-neutral-900);
-  --muted: var(--color-neutral-800);
-  --muted-foreground: var(--color-neutral-400);
-  --border: rgb(255 255 255 / 0.1);
-  --primary: var(--primary-dark, var(--color-teal-500));
-  --primary-foreground: var(--primary-fg-dark, var(--color-teal-950));
-}
-
-[data-ui="retro"] {
-  --background: #000000;
-  --foreground: #ffffff;
-  --card: #1a1a6e;
-  --muted: #2b2ba0;
-  --muted-foreground: #b8b8e8;
-  --border: #7c7cf0;
-  --primary: #ffd83d;
-  --primary-foreground: #1a1a6e;
-  --panel-radius: 0px;
-  --control-radius: 0px;
-  --ui-sans: "Press Start 2P", monospace;
-  --ui-heading: "Press Start 2P", monospace;
-  --ui-mono: "Press Start 2P", monospace;
 }
 
 @theme inline {
@@ -84,9 +34,9 @@
   --color-primary-foreground: var(--primary-foreground);
   --radius-panel: var(--panel-radius);
   --radius-control: var(--control-radius);
-  --font-sans: var(--ui-sans);
-  --font-heading: var(--ui-heading);
-  --font-mono: var(--ui-mono);
+  --font-sans: "Poppins", system-ui, sans-serif;
+  --font-heading: "Bricolage Grotesque Variable", system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, monospace;
 }
 
 @utility panel {
@@ -105,8 +55,8 @@
   @apply h-11 w-full rounded-control border border-border bg-background px-3 text-foreground placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-primary;
 }
 
-@utility swatch {
-  @apply aspect-square w-full cursor-pointer appearance-none rounded-full outline-offset-2 checked:outline-2 checked:outline-foreground focus-visible:outline-2 focus-visible:outline-primary;
+@utility option {
+  @apply flex cursor-pointer flex-col items-center gap-1 rounded-control border border-border py-2 text-sm hover:bg-muted has-checked:border-primary has-checked:bg-muted has-focus-visible:outline-2 has-focus-visible:outline-primary;
 }
 
 @layer base {
@@ -130,11 +80,6 @@
   }
   body {
     @apply bg-background font-sans text-foreground antialiased;
-  }
-  [data-ui="retro"] body {
-    font-size: 0.75rem;
-    /* the pixel font has one weight */
-    font-synthesis: none;
   }
   h1,
   h2 {

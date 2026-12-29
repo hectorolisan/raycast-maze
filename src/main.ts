@@ -4,11 +4,10 @@ import { generateMaze, type Maze } from "./lib/maze";
 import { createPlayer, hasReachedGoal, movePlayer, type Player } from "./lib/player";
 import { randomSeed } from "./lib/random";
 import { createScaler } from "./lib/scaler";
-import { loadSettings } from "./lib/settings";
+import { loadSettings, type Settings } from "./lib/settings";
 import { formatTime } from "./lib/time";
 import { createRenderer, type Renderer, type View } from "./render/renderer";
 import { setupSettings } from "./settings-dialog";
-import { applyTheme } from "./theme";
 
 type Screen = "menu" | "playing" | "paused" | "won" | "unsupported";
 
@@ -21,11 +20,11 @@ const timer = find("#timer");
 const lockError = find("#lock-error");
 
 let settings = loadSettings();
-applyTheme(settings);
 
 function showScreen(next: Screen) {
-  for (const element of document.querySelectorAll<HTMLElement>("[data-screen]")) {
-    element.hidden = !element.dataset.screen!.split(" ").includes(next);
+  for (const element of document.querySelectorAll<HTMLElement | SVGElement>("[data-screen]")) {
+    // SVG elements have no hidden property
+    element.toggleAttribute("hidden", !element.dataset.screen!.split(" ").includes(next));
   }
   lockError.hidden = true;
   find(`section[data-screen="${next}"] .btn-primary`)?.focus();
@@ -63,14 +62,19 @@ function run(renderer: Renderer) {
     if (locked) goTo("playing");
     else if (screen === "playing") goTo("paused");
   });
-  controls.sensitivity = settings.sensitivity;
+  applySettings(settings);
+
+  function applySettings({ sensitivity, crosshair }: Settings) {
+    controls.sensitivity = sensitivity;
+    find("#crosshair use").setAttribute("href", `#crosshair-${crosshair}`);
+  }
 
   function capture() {
     // the browser refuses for about a second after Esc
     controls.lock().catch(() => (lockError.hidden = false));
   }
 
-  function menuView(now: number): View {
+  function menuView(now: number): Omit<View, "fov"> {
     const { x, y } = maze.goal;
     return { x: x - 1.1, y: y - 1.1, angle: Math.PI / 4 + (calm.matches ? 0 : now * 0.00006), pitch: 0 };
   }
@@ -88,7 +92,8 @@ function run(renderer: Renderer) {
   }
 
   function draw(now: number) {
-    renderer.render(screen === "menu" ? menuView(now) : { ...player, pitch: controls.pitch }, now / 1000);
+    const view = screen === "menu" ? menuView(now) : { ...player, pitch: controls.pitch };
+    renderer.render({ ...view, fov: settings.fov }, now / 1000);
   }
 
   function fitCanvas() {
@@ -110,8 +115,9 @@ function run(renderer: Renderer) {
 
   setupSettings(settings, (next) => {
     settings = next;
-    controls.sensitivity = next.sensitivity;
-    applyTheme(next);
+    applySettings(next);
+    // paused: show the new field of view behind the dialog
+    draw(performance.now());
   });
   document.addEventListener("click", ({ target }) => {
     const action = target instanceof Element && target.closest<HTMLElement>("[data-action]")?.dataset.action;

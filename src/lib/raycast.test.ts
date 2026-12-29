@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { generateMaze } from "./maze";
-import { castRays, FACE, RAY_STRIDE } from "./raycast";
+import { castRays, FACE, halfHeightOf, RAY_STRIDE } from "./raycast";
 
 // 5x5 room: open 3x3 center
 const room = Uint8Array.from({ length: 25 }, (_, i) => {
@@ -41,4 +41,9 @@ test("every ray ends on a wall inside the largest maze", () => {
       expect(out[i]).toBeLessThan(width * 2);
     }
   }
+});
+
+test("90 degrees on 16:9 sees as far to each side as ahead", () => {
+  expect(halfHeightOf(90) * (16 / 9)).toBeCloseTo(1);
+  expect(halfHeightOf(60)).toBeLessThan(halfHeightOf(110));
 });
