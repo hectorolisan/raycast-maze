@@ -8,7 +8,7 @@
       name="description"
       content="Laberinto de setos en primera persona, distinto en cada partida. Llega al centro."
     />
-    <meta name="theme-color" content="#0b1409" />
+    <meta name="theme-color" content="#0a0a0a" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <script type="module" src="/src/main.ts"></script>
   </head>
@@ -90,7 +90,7 @@
 
       <section data-screen="won" hidden class="w-full max-w-md space-y-6 panel p-8 text-center">
         <h2 class="text-4xl">Has llegado al centro</h2>
-        <p id="final-time" class="font-heading text-6xl font-extrabold text-primary tabular-nums"></p>
+        <p id="final-time" class="font-heading text-6xl font-extrabold text-foreground tabular-nums"></p>
         <p data-maze class="break-words text-muted-foreground"></p>
         <div class="grid gap-3">
           <button type="button" data-action="play" class="btn-primary">Jugar otra vez</button>
@@ -120,7 +120,7 @@
 
         <label class="block space-y-2">
           <span class="flex justify-between font-semibold">Tamaño <output id="size-value"></output></span>
-          <input name="size" type="range" step="2" class="w-full accent-primary" />
+          <input name="size" type="range" step="2" class="slider" />
         </label>
 
         <label class="block space-y-2">
@@ -144,12 +144,12 @@
           <span class="flex justify-between font-semibold"
             >Sensibilidad del ratón <output id="sensitivity-value"></output
           ></span>
-          <input name="sensitivity" type="range" step="0.1" class="w-full accent-primary" />
+          <input name="sensitivity" type="range" step="0.1" class="slider" />
         </label>
 
         <label class="block space-y-2">
           <span class="flex justify-between font-semibold">Campo de visión (FOV) <output id="fov-value"></output></span>
-          <input name="fov" type="range" step="1" class="w-full accent-primary" />
+          <input name="fov" type="range" step="1" class="slider" />
         </label>
 
         <fieldset>

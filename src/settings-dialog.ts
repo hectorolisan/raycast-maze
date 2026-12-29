@@ -16,6 +16,9 @@ export function setupSettings(initial: Settings, onChange: (settings: Settings) 
     form.querySelector("#size-value")!.textContent = `${size} × ${size}`;
     form.querySelector("#sensitivity-value")!.textContent = sensitivity.toLocaleString("es-ES");
     form.querySelector("#fov-value")!.textContent = `${fov}°`;
+    for (const { style, min, max, valueAsNumber } of form.querySelectorAll<HTMLInputElement>(".slider")) {
+      style.setProperty("--fill", `${((valueAsNumber - Number(min)) / (Number(max) - Number(min))) * 100}%`);
+    }
   }
 
   for (const [name, value] of Object.entries(initial)) {

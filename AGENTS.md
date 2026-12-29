@@ -49,7 +49,8 @@ after CI passes on `main`. Vite's `base` comes from `PAGES_BASE_PATH` (`/raycast
 - **CSP**: added to `index.html` at build time only (`vite.config.ts`). No inline scripts or `style` attributes in the HTML;
   set dynamic styles from JS.
 - **PWA**: `vite-plugin-pwa` (`autoUpdate`) precaches everything; the service worker only exists in the production build.
-- **UI**: `src/style.css` holds the shadcn-style tokens of the only style, a dark garden. Use tokens, never hardcoded colors.
+- **UI**: `src/style.css` holds the shadcn-style tokens (dark neutral, primary `#333b4b`). Use tokens, never
+  hardcoded colors. `primary` is for fills; use `ring` for thin lines and focus, which need more contrast.
 - **Crosshair**: each shape is a `<symbol id="crosshair-…">` in `index.html`, used by the HUD and the settings. A new shape needs
   the symbol, its option in the form and its id in `CROSSHAIRS`.
 

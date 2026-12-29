@@ -6,21 +6,18 @@
 
 :root {
   color-scheme: dark;
-  --background: #0b1409;
-  --foreground: #eef5e4;
-  --card: rgb(13 24 10 / 0.86);
-  --muted: rgb(163 209 75 / 0.12);
-  --muted-foreground: #a9b89b;
-  --border: rgb(163 209 75 / 0.22);
-  --primary: #a3d14b;
-  --primary-foreground: #142008;
-  --panel-radius: 1.25rem;
-  --control-radius: 0.75rem;
-}
-
-/* opaque: the menu text must not show through */
-dialog {
-  --card: #0d180a;
+  --background: var(--color-neutral-950);
+  --foreground: var(--color-neutral-50);
+  --card: var(--color-neutral-900);
+  --muted: var(--color-neutral-800);
+  --muted-foreground: var(--color-neutral-400);
+  --border: rgb(255 255 255 / 0.1);
+  --primary: #333b4b;
+  --primary-foreground: var(--color-neutral-50);
+  /* primary is too dark to be seen as a thin line on the card */
+  --ring: #94a3c0;
+  --panel-radius: 0.75rem;
+  --control-radius: 0.5rem;
 }
 
 @theme inline {
@@ -31,6 +28,7 @@ dialog {
   --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
   --color-primary: var(--primary);
+  --color-ring: var(--ring);
   --color-primary-foreground: var(--primary-foreground);
   --radius-panel: var(--panel-radius);
   --radius-control: var(--control-radius);
@@ -44,7 +42,7 @@ dialog {
 }
 
 @utility btn {
-  @apply inline-flex h-11 items-center justify-center gap-2 rounded-control border border-border px-5 font-semibold transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50;
+  @apply inline-flex h-11 items-center justify-center gap-2 rounded-control border border-border px-5 font-semibold transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50;
 }
 
 @utility btn-primary {
@@ -52,11 +50,31 @@ dialog {
 }
 
 @utility field {
-  @apply h-11 w-full rounded-control border border-border bg-background px-3 text-foreground placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-primary;
+  @apply h-11 w-full rounded-control border border-border bg-background px-3 text-foreground placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring;
+}
+
+/* drawn by hand: browsers flip the track to white under a dark accent-color. --fill comes from settings-dialog.ts */
+@utility slider {
+  @apply h-5 w-full appearance-none rounded-full bg-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring;
+
+  &::-webkit-slider-runnable-track {
+    @apply h-2 rounded-full border border-border;
+    background: linear-gradient(to right, var(--primary) var(--fill), var(--muted) var(--fill));
+  }
+  &::-moz-range-track {
+    @apply h-2 rounded-full border border-border;
+    background: linear-gradient(to right, var(--primary) var(--fill), var(--muted) var(--fill));
+  }
+  &::-webkit-slider-thumb {
+    @apply -mt-[7px] size-5 appearance-none rounded-full border-2 border-ring bg-primary;
+  }
+  &::-moz-range-thumb {
+    @apply box-border size-5 rounded-full border-2 border-ring bg-primary;
+  }
 }
 
 @utility option {
-  @apply flex cursor-pointer flex-col items-center gap-1 rounded-control border border-border py-2 text-sm hover:bg-muted has-checked:border-primary has-checked:bg-muted has-focus-visible:outline-2 has-focus-visible:outline-primary;
+  @apply flex cursor-pointer flex-col items-center gap-1 rounded-control border border-border py-2 text-sm hover:bg-muted has-checked:border-ring has-checked:bg-primary has-focus-visible:outline-2 has-focus-visible:outline-ring;
 }
 
 @layer base {
