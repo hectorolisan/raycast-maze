@@ -25,6 +25,11 @@
   --ui-mono: "Geist Mono", ui-monospace, monospace;
 }
 
+/* opaque: the menu text must not show through */
+[data-ui="garden"] dialog {
+  --card: #0d180a;
+}
+
 /* tokens: shared with hectorolisan's apps; lib/theme.ts sets --primary-* */
 [data-ui="tokens"] {
   color-scheme: light;
