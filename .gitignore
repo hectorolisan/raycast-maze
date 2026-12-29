@@ -1,0 +1,11 @@
+node_modules
+dist
+*.local
+*.log
+.env*
+.venv
+.claude
+.DS_Store
+.idea
+.vscode
+coverage
