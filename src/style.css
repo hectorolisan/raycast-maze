@@ -18,6 +18,8 @@
   --ring: #94a3c0;
   /* empty part of a slider */
   --track: var(--color-neutral-600);
+  /* the golden light, on the map */
+  --goal: var(--color-amber-400);
   --panel-radius: 0.75rem;
   --control-radius: 0.5rem;
 }
@@ -31,6 +33,7 @@
   --color-border: var(--border);
   --color-primary: var(--primary);
   --color-ring: var(--ring);
+  --color-goal: var(--goal);
   --color-primary-foreground: var(--primary-foreground);
   --radius-panel: var(--panel-radius);
   --radius-control: var(--control-radius);
