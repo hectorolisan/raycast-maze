@@ -27,13 +27,6 @@ export interface Input {
   strafe: number;
 }
 
-export interface Movement {
-  /** squares walked */
-  distance: number;
-  /** speed lost against a wall; high only on the first touch, low while sliding along it */
-  impact: number;
-}
-
 export function createPlayer({ start }: Maze): Player {
   return { ...start, velocityX: 0, velocityY: 0 };
 }
@@ -46,8 +39,8 @@ function isFree({ grid, width }: Maze, x: number, y: number): boolean {
   return !(grid[top + left] || grid[top + right] || grid[bottom + left] || grid[bottom + right]);
 }
 
-/** Axes move apart, so the player slides along walls */
-export function movePlayer(player: Player, maze: Maze, input: Input, seconds: number): Movement {
+/** Axes move apart, so the player slides along walls. Returns the squares walked. */
+export function movePlayer(player: Player, maze: Maze, input: Input, seconds: number): number {
   const length = Math.hypot(input.forward, input.strafe) || 1;
   const forward = (input.forward / length) * SPEED;
   const strafe = (input.strafe / length) * SPEED;
@@ -62,20 +55,13 @@ export function movePlayer(player: Player, maze: Maze, input: Input, seconds: nu
   const stepX = (player.velocityX * seconds) / steps;
   const stepY = (player.velocityY * seconds) / steps;
   const { x, y } = player;
-  let impact = 0;
   for (let i = 0; i < steps; i++) {
     if (isFree(maze, player.x + stepX, player.y)) player.x += stepX;
-    else {
-      impact = Math.max(impact, Math.abs(player.velocityX));
-      player.velocityX = 0;
-    }
+    else player.velocityX = 0;
     if (isFree(maze, player.x, player.y + stepY)) player.y += stepY;
-    else {
-      impact = Math.max(impact, Math.abs(player.velocityY));
-      player.velocityY = 0;
-    }
+    else player.velocityY = 0;
   }
-  return { distance: Math.hypot(player.x - x, player.y - y), impact };
+  return Math.hypot(player.x - x, player.y - y);
 }
 
 /** Takes the distance walked each frame; true when a foot lands */

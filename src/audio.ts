@@ -11,7 +11,7 @@ export interface GameAudio {
   /** interface sounds, also heard with the game paused */
   playInterface: (name: "tick" | "click" | "start" | "pause" | "resume" | "win") => void;
   /** pan: -1 left, 1 right */
-  playWorld: (name: "step" | "rustle", pan?: number) => void;
+  playStep: (pan: number) => void;
   /** 0 to 100 */
   setVolume: (volume: number) => void;
   /** wind, birds, steps and the goal only sound while playing */
@@ -123,9 +123,9 @@ export function createAudio(): GameAudio {
       }
       play(name, opened.master);
     },
-    playWorld(name, pan = 0) {
+    playStep(pan) {
       if (!mixer) return;
-      play(name, mixer.world, { pan, rate: 0.9 + Math.random() * 0.2, gain: 0.75 + Math.random() * 0.25 });
+      play("step", mixer.world, { pan, rate: 0.9 + Math.random() * 0.2, gain: 0.45 + Math.random() * 0.15 });
     },
     setVolume(next) {
       // squared: the ear hears loudness on a curve

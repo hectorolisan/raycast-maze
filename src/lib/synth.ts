@@ -32,7 +32,7 @@ function filteredNoise(frequency: number, damping: number): () => number {
   };
 }
 
-/** Many tiny hits: gravel under a shoe, leaves against a sleeve. Call it once per sample. */
+/** Many tiny hits, like gravel under a shoe. Call it once per sample. */
 function grains(count: number, spread: number, decay: number): () => number {
   const hits = Array.from({ length: count }, () => Math.floor(random() * spread * SAMPLE_RATE)).toSorted(
     (a, b) => a - b,
@@ -56,12 +56,6 @@ function footstep() {
   const crunch = filteredNoise(between(1700, 3000), 0.9);
   const hits = grains(9, 0.085, 0.009);
   return render(0.2, 0.7, (time) => crunch() * hits() + thump(time) * 0.45);
-}
-
-function rustle() {
-  const leaves = filteredNoise(between(3200, 4600), 1.1);
-  const hits = grains(45, 0.26, 0.012);
-  return render(0.36, 0.5, () => leaves() * hits());
 }
 
 function chirp() {
@@ -102,7 +96,6 @@ export const RECIPES = {
   tick: () => [render(0.03, 0.18, (time) => wave(1700 * time) * Math.exp(-time / 0.005))],
   start: () => [chime([392, 587.33], 0.09, 0.22, 0.4)],
   step: () => variants(6, footstep),
-  rustle: () => variants(3, rustle),
   wind: () => [render(3, 0.8, noise)],
   pause: () => [chime([523.25, 349.23], 0.08, 0.14, 0.32)],
   resume: () => [chime([349.23, 523.25], 0.08, 0.14, 0.32)],

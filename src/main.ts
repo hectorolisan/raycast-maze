@@ -14,8 +14,6 @@ type Screen = "menu" | "playing" | "paused" | "won" | "unsupported";
 
 /** a slow frame must not teleport the player */
 const MAX_FRAME = 0.1;
-/** walking into a hedge faster than this makes it rustle */
-const RUSTLE_IMPACT = 1.6;
 
 const find = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
 const canvas = find<HTMLCanvasElement>("canvas");
@@ -98,12 +96,11 @@ function run(renderer: Renderer) {
   function step(milliseconds: number) {
     elapsed += milliseconds;
     player.angle += controls.takeTurn();
-    const { distance, impact } = movePlayer(player, maze, controls.move(), Math.min(MAX_FRAME, milliseconds / 1000));
+    const distance = movePlayer(player, maze, controls.move(), Math.min(MAX_FRAME, milliseconds / 1000));
     if (hasStepped(distance)) {
       foot = -foot;
-      audio.playWorld("step", foot);
+      audio.playStep(foot);
     }
-    if (impact > RUSTLE_IMPACT) audio.playWorld("rustle");
     const toGoalX = maze.goal.x - player.x;
     const toGoalY = maze.goal.y - player.y;
     audio.followGoal(Math.hypot(toGoalX, toGoalY), Math.atan2(toGoalY, toGoalX) - player.angle);

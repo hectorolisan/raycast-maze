@@ -37,11 +37,10 @@ test("goal is reached only near the center", () => {
   expect(hasReachedGoal({ ...player, ...maze.goal }, maze)).toBe(true);
 });
 
-test("walking into a wall is one strong impact, then none", () => {
+test("walking into a wall covers no distance", () => {
   const player = { ...createPlayer(maze), angle: Math.PI };
-  const impacts = Array.from({ length: 60 }, () => movePlayer(player, maze, { forward: 1, strafe: 0 }, 1 / 60));
-  expect(impacts.filter(({ impact }) => impact > 1.6)).toHaveLength(1);
-  expect(impacts.at(-1)!.distance).toBeCloseTo(0);
+  const distances = Array.from({ length: 60 }, () => movePlayer(player, maze, { forward: 1, strafe: 0 }, 1 / 60));
+  expect(distances.at(-1)).toBeCloseTo(0);
 });
 
 test("footsteps follow the distance walked and stop with the player", () => {
