@@ -8,6 +8,7 @@ import {
   MAX_SIZE,
   MIN_SIZE,
   type Maze,
+  pointsAlong,
   squareOf,
   WALL,
 } from "./maze";
@@ -134,6 +135,23 @@ test.each([MIN_SIZE, 15, MAX_SIZE])("findPath, size %i: walks open squares to th
     expect(maze.grid[path[i]]).toBe(0);
     expect([1, maze.width]).toContain(Math.abs(path[i] - path[i - 1]));
   }
+});
+
+test("pointsAlong grows from the first square to the last", () => {
+  // right, right, down on a grid 10 squares wide
+  const path = [11, 12, 13, 23];
+  expect(pointsAlong(path, 10, 0)).toEqual([{ x: 1.5, y: 1.5 }]);
+  expect(pointsAlong(path, 10, 0.5)).toEqual([
+    { x: 1.5, y: 1.5 },
+    { x: 2.5, y: 1.5 },
+    { x: 3, y: 1.5 },
+  ]);
+  expect(pointsAlong(path, 10, 1)).toEqual([
+    { x: 1.5, y: 1.5 },
+    { x: 2.5, y: 1.5 },
+    { x: 3.5, y: 1.5 },
+    { x: 3.5, y: 2.5 },
+  ]);
 });
 
 test.each([

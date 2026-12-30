@@ -117,33 +117,33 @@
         </div>
       </section>
 
-      <section data-screen="won" hidden class="w-full max-w-md space-y-6 panel p-8 text-center">
-        <h2 class="text-4xl">Has llegado al centro</h2>
-        <p id="final-time" class="font-heading text-6xl font-extrabold text-foreground tabular-nums"></p>
-        <p data-maze class="break-words text-muted-foreground"></p>
-        <div class="grid gap-3">
-          <button type="button" data-action="play" class="btn-primary">Jugar otra vez</button>
-          <button type="button" data-action="menu" class="btn">Salir al menú</button>
-        </div>
-      </section>
-
       <section
-        data-screen="surrendered"
+        data-screen="won surrendered"
         hidden
-        class="flex w-full max-w-xl flex-col items-center gap-4 panel p-6 text-center"
+        class="flex w-full max-w-xl flex-col items-center gap-4 panel p-6 text-center [--rest:22rem] has-[#final-time:not([hidden])]:[--rest:26rem]"
       >
-        <h2 class="text-3xl">Este era el camino</h2>
+        <h2 data-screen="won" class="text-3xl">Has llegado al centro</h2>
+        <h2 data-screen="surrendered" class="text-3xl">Este era el camino</h2>
+        <p id="final-time" data-screen="won" class="font-heading text-5xl font-extrabold tabular-nums"></p>
         <p data-maze class="w-full text-sm break-words text-muted-foreground"></p>
         <canvas
           id="map"
           role="img"
-          aria-label="Mapa del laberinto con el camino del inicio a la meta y tu posición"
-          class="aspect-square w-[min(100%,100vh-22rem)] min-w-32"
+          aria-label="Mapa del laberinto con el camino más corto del inicio a la meta"
+          class="aspect-square w-[min(100%,100vh-var(--rest))] min-w-32"
         ></canvas>
         <ul class="flex flex-wrap justify-center gap-x-6 gap-y-1 text-sm">
           <li class="flex items-center gap-2"><span class="size-2.5 rounded-full bg-ring"></span>Inicio</li>
-          <li class="flex items-center gap-2"><span class="size-3.5 rounded-full bg-danger"></span>Tú</li>
+          <li data-screen="surrendered" class="flex items-center gap-2">
+            <span class="size-3.5 rounded-full bg-danger"></span>Tú
+          </li>
           <li class="flex items-center gap-2"><span class="size-2.5 rounded-full bg-goal"></span>Meta</li>
+          <li data-screen="won" class="flex items-center gap-2">
+            <span class="h-1 w-5 rounded-full bg-danger"></span>Tu recorrido
+          </li>
+          <li data-screen="won" class="flex items-center gap-2">
+            <span class="h-1 w-5 rounded-full bg-goal"></span>El más corto
+          </li>
         </ul>
         <div class="grid w-full grid-cols-2 gap-3">
           <button type="button" data-action="play" class="btn-primary px-2">Jugar otra vez</button>
