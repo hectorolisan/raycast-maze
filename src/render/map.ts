@@ -1,8 +1,14 @@
-import { findPath, type Maze } from "../lib/maze";
-import type { Player } from "../lib/player";
+import { findPath, type Maze, pointsAlong } from "../lib/maze";
 
-/** Seen from above. The returned function draws the way to the goal up to progress (0 to 1). The canvas must be visible. */
-export function createMap(canvas: HTMLCanvasElement, maze: Maze, player: Player): (progress: number) => void {
+interface Marks {
+  /** where the player gave up */
+  player?: { x: number; y: number };
+  /** squares the player walked */
+  trail?: number[];
+}
+
+/** Seen from above. The returned function draws the paths up to progress (0 to 1). The canvas must be visible. */
+export function createMap(canvas: HTMLCanvasElement, maze: Maze, { player, trail }: Marks): (progress: number) => void {
   const { width, grid, start, goal } = maze;
   const style = getComputedStyle(canvas);
   const color = (token: string) => style.getPropertyValue(token);
@@ -13,7 +19,7 @@ export function createMap(canvas: HTMLCanvasElement, maze: Maze, player: Player)
   canvas.width = canvas.height = width * scale + 2 * margin;
   const cssPixel = canvas.width / canvas.clientWidth;
   const context = canvas.getContext("2d")!;
-  const path = findPath(maze).map((square) => ({ x: (square % width) + 0.5, y: Math.floor(square / width) + 0.5 }));
+  const path = findPath(maze);
 
   // drawn once: the largest maze has 20,000 walls
   const walls = document.createElement("canvas");
@@ -36,28 +42,29 @@ export function createMap(canvas: HTMLCanvasElement, maze: Maze, player: Player)
     context.stroke();
   }
 
+  const thickness = Math.max(scale * 0.25, 2 * cssPixel);
+  // side by side, so both can be seen where they match
+  const apart = trail ? thickness * 0.8 : 0;
+
+  function drawPath(squares: number[], progress: number, token: string, shift: number) {
+    context.beginPath();
+    for (const { x, y } of pointsAlong(squares, width, progress)) context.lineTo(x * scale + shift, y * scale + shift);
+    context.lineWidth = thickness;
+    context.lineJoin = context.lineCap = "round";
+    context.strokeStyle = color(token);
+    context.stroke();
+  }
+
   context.translate(margin, margin);
   return (progress) => {
     context.clearRect(-margin, -margin, canvas.width, canvas.height);
     context.drawImage(walls, 0, 0);
 
-    const reached = progress * (path.length - 1);
-    const last = Math.floor(reached);
-    const next = path[Math.min(last + 1, path.length - 1)];
-    context.beginPath();
-    for (const { x, y } of path.slice(0, last + 1)) context.lineTo(x * scale, y * scale);
-    const rest = reached - last;
-    context.lineTo(
-      (path[last].x + (next.x - path[last].x) * rest) * scale,
-      (path[last].y + (next.y - path[last].y) * rest) * scale,
-    );
-    context.lineWidth = Math.max(scale * 0.35, 2 * cssPixel);
-    context.lineJoin = context.lineCap = "round";
-    context.strokeStyle = color("--goal");
-    context.stroke();
+    if (trail) drawPath(trail, progress, "--danger", apart);
+    drawPath(path, progress, "--goal", -apart);
 
     drawDot(start, "--ring");
     drawDot(goal, "--goal");
-    drawDot(player, "--danger", 7);
+    if (player) drawDot(player, "--danger", 7);
   };
 }

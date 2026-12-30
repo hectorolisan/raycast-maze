@@ -2,7 +2,7 @@ import "./style.css";
 import { createAudio } from "./audio";
 import { createControls } from "./input";
 import { resolveTime } from "./lib/light";
-import { generateMaze, type Maze } from "./lib/maze";
+import { generateMaze, type Maze, squareOf } from "./lib/maze";
 import { createPlayer, createStride, hasReachedGoal, movePlayer, type Player } from "./lib/player";
 import { randomSeed } from "./lib/random";
 import { createScaler } from "./lib/scaler";
@@ -16,7 +16,7 @@ type Screen = "menu" | "playing" | "paused" | "won" | "surrendered" | "unsupport
 
 /** a slow frame must not teleport the player */
 const MAX_FRAME = 0.1;
-/** milliseconds to draw the way to the goal after giving up */
+/** milliseconds to draw the way to the goal at the end of a game */
 const REVEAL_TIME = 3000;
 
 const find = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
@@ -32,7 +32,7 @@ function showScreen(next: Screen) {
     element.toggleAttribute("hidden", !element.dataset.screen!.split(" ").includes(next));
   }
   lockError.hidden = true;
-  find(`section[data-screen="${next}"] .btn-primary`)?.focus();
+  find(`section[data-screen~="${next}"] .btn-primary`)?.focus();
 }
 
 function run(renderer: Renderer) {
@@ -42,6 +42,8 @@ function run(renderer: Renderer) {
   let screen: Screen = "menu";
   let maze: Maze;
   let player: Player;
+  /** squares walked, in order */
+  let trail: number[];
   let elapsed = 0;
   let last = performance.now();
   let shownTime = "";
@@ -66,6 +68,7 @@ function run(renderer: Renderer) {
     const seed = settings.seed || randomSeed();
     maze = generateMaze(settings.size, seed);
     player = createPlayer(maze);
+    trail = [squareOf(maze, player)];
     elapsed = 0;
     controls.pitch = 0;
     renderer.setMaze(maze);
@@ -108,6 +111,8 @@ function run(renderer: Renderer) {
     elapsed += milliseconds;
     player.angle += controls.takeTurn();
     const distance = movePlayer(player, maze, controls.move(), Math.min(MAX_FRAME, milliseconds / 1000));
+    const square = squareOf(maze, player);
+    if (square !== trail.at(-1)) trail.push(square);
     if (hasStepped(distance)) {
       foot = -foot;
       audio.playStep(foot);
@@ -120,13 +125,14 @@ function run(renderer: Renderer) {
     if (!hasReachedGoal(player, maze)) return;
     find("#final-time").textContent = time;
     audio.playInterface("win");
-    goTo("won");
+    trail.push(squareOf(maze, maze.goal));
+    showMap("won", { trail });
     document.exitPointerLock();
   }
 
-  function surrender() {
-    goTo("surrendered");
-    drawMap = createMap(find<HTMLCanvasElement>("#map"), maze, player);
+  function showMap(next: Screen, marks: Parameters<typeof createMap>[2]) {
+    goTo(next);
+    drawMap = createMap(find<HTMLCanvasElement>("#map"), maze, marks);
     revealed = calm.matches ? 1 : 0;
     drawMap(revealed);
   }
@@ -145,7 +151,7 @@ function run(renderer: Renderer) {
     const milliseconds = Math.max(0, now - last);
     last = now;
     if (screen === "playing") step(milliseconds);
-    if (screen === "surrendered" && revealed < 1) {
+    if ((screen === "won" || screen === "surrendered") && revealed < 1) {
       revealed = Math.min(1, revealed + milliseconds / REVEAL_TIME);
       drawMap(revealed);
     }
@@ -173,7 +179,7 @@ function run(renderer: Renderer) {
       newMaze();
       capture();
     } else if (action === "resume") capture();
-    else if (action === "surrender") surrender();
+    else if (action === "surrender") showMap("surrendered", { player });
     else if (action === "menu") goTo("menu");
   });
   new ResizeObserver(() => {

@@ -20,6 +20,7 @@ First-person **hedge maze** for the browser: a different maze every game, and on
 - **Size** from 7 × 7 to 101 × 101 corridors.
 - **Seed**: the same seed and size always give the same maze, to repeat it or race a friend.
 - **Timer** that stops while the game is paused.
+- **Map at the end**: your route next to the shortest one, drawn little by little.
 - **Give up** from the pause screen: a 2D map draws the way from the start to the goal and shows where you were.
 - **Field of view** from 60° to 110°, and mouse sensitivity.
 - **Time of day**: day, golden hour, night, or a random one every game.
@@ -57,7 +58,7 @@ sunlight, shadows and haze. On slow GPUs the game lowers its own resolution to s
 │   │   ├── synth.ts            # Every sound, computed as samples
 │   │   └── time.ts             # Timer format
 │   ├── render/
-│   │   ├── map.ts              # 2D map shown after giving up
+│   │   ├── map.ts              # 2D map shown at the end of a game
 │   │   ├── renderer.ts         # WebGL2 setup and frame drawing
 │   │   ├── shaders.ts          # Walls, floor, sky and lighting
 │   │   └── textures.ts         # Leaf and gravel textures

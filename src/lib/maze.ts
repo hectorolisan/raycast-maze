@@ -61,6 +61,21 @@ export function findPath(maze: Maze): number[] {
   return path;
 }
 
+/** Centers of the first squares of a path, up to progress (0 to 1); the last point moves smoothly between squares */
+export function pointsAlong(path: number[], width: number, progress: number): { x: number; y: number }[] {
+  const center = (square: number) => ({ x: (square % width) + 0.5, y: Math.floor(square / width) + 0.5 });
+  const reached = progress * (path.length - 1);
+  const last = Math.floor(reached);
+  const points = path.slice(0, last + 1).map(center);
+  if (last < reached) {
+    const from = points[last];
+    const to = center(path[last + 1]);
+    const rest = reached - last;
+    points.push({ x: from.x + (to.x - from.x) * rest, y: from.y + (to.y - from.y) * rest });
+  }
+  return points;
+}
+
 /**
  * Corridors sit on odd coordinates, with a wall square between neighbors.
  * 1. Growing tree: reaches every corridor, so there is always a way.
