@@ -40,7 +40,7 @@ after CI passes on `main`. Vite's `base` comes from `PAGES_BASE_PATH` (`/raycast
   (`uSun.xy` must stay positive); linear reads give soft occlusion near walls. Leaf and gravel textures are drawn once at
   startup with Canvas 2D (`render/textures.ts`) and hold data (brightness, hue), not colors.
   `lib/light.ts` holds the palette of each time of day; its keys are uniform names, set only when the time changes.
-- **Performance**: the CPU side is cheap (about 3 ms to build the largest maze, under 0.1 ms per frame of rays); fill rate is
+- **Performance**: the CPU side is cheap (about 1 ms to build the largest maze, under 0.1 ms per frame of rays); fill rate is
   the limit. `lib/scaler.ts` lowers the canvas resolution on slow GPUs. Walls are stored as 255 so the grid uploads to the GPU
   without a copy; test squares for zero / non-zero.
 - **Movement** (`lib/player.ts`): speeds are in squares per second and independent of the frame rate; long moves are split

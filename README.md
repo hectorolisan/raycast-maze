@@ -17,7 +17,7 @@ First-person **hedge maze** for the browser: a different maze every game, and on
 
 - **New maze every game**, with forks, dead ends and loops, and always a way to the clearing in the center, where a golden
   light marks the goal.
-- **Size** from 7 × 7 to 101 × 101 corridors.
+- **Size** from 11 × 11 to 51 × 51 corridors.
 - **Seed**: the same seed and size always give the same maze, to repeat it or race a friend.
 - **Timer** that stops while the game is paused.
 - **Map at the end**: your route next to the shortest one, drawn little by little.

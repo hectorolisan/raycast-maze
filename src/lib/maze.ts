@@ -1,7 +1,7 @@
 import { createRandom } from "./random";
 
-export const MIN_SIZE = 7;
-export const MAX_SIZE = 101;
+export const MIN_SIZE = 11;
+export const MAX_SIZE = 51;
 export const DEFAULT_SIZE = 15;
 
 /** full white: the grid doubles as the GPU map texture */

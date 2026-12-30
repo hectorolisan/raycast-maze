@@ -21,7 +21,7 @@ export function createMap(canvas: HTMLCanvasElement, maze: Maze, { player, trail
   const context = canvas.getContext("2d")!;
   const path = findPath(maze);
 
-  // drawn once: the largest maze has 20,000 walls
+  // drawn once: thousands of walls
   const walls = document.createElement("canvas");
   walls.width = walls.height = width * scale;
   const wallsContext = walls.getContext("2d")!;

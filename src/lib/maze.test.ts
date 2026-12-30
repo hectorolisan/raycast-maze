@@ -18,7 +18,7 @@ function exitsOf({ grid, width }: Maze, cell: number): number {
 }
 
 describe("generateMaze", () => {
-  test.each([MIN_SIZE, 9, 15, 51, MAX_SIZE])("size %i: every open square, goal included, is reachable", (size) => {
+  test.each([MIN_SIZE, 15, 31, MAX_SIZE])("size %i: every open square, goal included, is reachable", (size) => {
     for (let i = 0; i < 20; i++) {
       const maze = generateMaze(size, `seed-${i}`);
       const distances = distancesFrom(maze, squareOf(maze, maze.start));
@@ -53,7 +53,7 @@ describe("generateMaze", () => {
   });
 
   test("the clearing has a single entrance", () => {
-    for (const size of [MIN_SIZE, 15, 51]) {
+    for (const size of [MIN_SIZE, 15, MAX_SIZE]) {
       const { grid, width } = generateMaze(size, "entrance");
       let open = 0;
       for (let i = -3; i <= 3; i++) {
@@ -104,21 +104,29 @@ describe("generateMaze", () => {
     );
     expect(rows).toMatchInlineSnapshot(`
       [
-        "###############",
-        "#             #",
-        "# ### ### ### #",
-        "# #   #     # #",
-        "# # ####### # #",
-        "#   #     # # #",
-        "# # #     ### #",
-        "#   #     #   #",
-        "#####     # ###",
-        "#         #   #",
-        "# # ######### #",
-        "# # #       # #",
-        "# # # # ##### #",
-        "# #   #       #",
-        "###############",
+        "#######################",
+        "#       #         #   #",
+        "####### ### ##### # # #",
+        "#   #   #   #   #   # #",
+        "# ### ### ### # ### # #",
+        "#   # #   #   #   #   #",
+        "# # # # ### ##### ### #",
+        "# #   #         #   # #",
+        "# ####### ######### # #",
+        "#       #     # #   # #",
+        "# ##### #     # # ### #",
+        "#     # #     # #   # #",
+        "# ### # #     # ### # #",
+        "# #   # #     #     # #",
+        "# # ### ######### ### #",
+        "# # #     #   #     # #",
+        "# # # # ### # ##### # #",
+        "# #         # #   # # #",
+        "# ########### # # # ###",
+        "#   #   #   # # # #   #",
+        "# # # # # # ### # ### #",
+        "#     #   #     #     #",
+        "#######################",
       ]
     `);
   });

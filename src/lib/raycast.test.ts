@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { generateMaze } from "./maze";
+import { generateMaze, MAX_SIZE } from "./maze";
 import { castRays, FACE, halfHeightOf, RAY_STRIDE } from "./raycast";
 
 // 5x5 room: open 3x3 center
@@ -32,7 +32,7 @@ test("a flat wall has the same distance in every column (no fisheye)", () => {
 });
 
 test("every ray ends on a wall inside the largest maze", () => {
-  const { grid, width, goal } = generateMaze(101, "rays");
+  const { grid, width, goal } = generateMaze(MAX_SIZE, "rays");
   const out = new Float32Array(500 * RAY_STRIDE);
   for (let angle = 0; angle < Math.PI * 2; angle += 0.1) {
     castRays(grid, width, { ...goal, angle, halfWidth: 0.8 }, 500, out);
