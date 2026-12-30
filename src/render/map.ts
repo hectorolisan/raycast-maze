@@ -58,6 +58,6 @@ export function createMap(canvas: HTMLCanvasElement, maze: Maze, player: Player)
 
     drawDot(start, "--ring");
     drawDot(goal, "--goal");
-    drawDot(player, "--foreground", 7);
+    drawDot(player, "--danger", 7);
   };
 }

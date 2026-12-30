@@ -20,6 +20,8 @@
   --track: var(--color-neutral-600);
   /* the golden light, on the map */
   --goal: var(--color-amber-400);
+  /* giving up, and the player on the map */
+  --danger: #ff4d4d;
   --panel-radius: 0.75rem;
   --control-radius: 0.5rem;
 }
@@ -34,6 +36,7 @@
   --color-primary: var(--primary);
   --color-ring: var(--ring);
   --color-goal: var(--goal);
+  --color-danger: var(--danger);
   --color-primary-foreground: var(--primary-foreground);
   --radius-panel: var(--panel-radius);
   --radius-control: var(--control-radius);
