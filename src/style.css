@@ -4,6 +4,9 @@
 @import "@fontsource-variable/bricolage-grotesque/opsz.css";
 @import "@fontsource/geist-mono/latin-400.css";
 
+/* phones on their side */
+@custom-variant short (@media (height < 500px));
+
 :root {
   color-scheme: dark;
   --background: var(--color-neutral-950);

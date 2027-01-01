@@ -144,7 +144,7 @@ export function createRenderer(canvas: HTMLCanvasElement): Renderer | null {
     render({ x, y, angle, pitch, fov }, seconds) {
       if (!maze || !rays.length) return;
       const { width, height } = canvas;
-      const halfHeight = halfHeightOf(fov);
+      const halfHeight = halfHeightOf(fov, width / height);
       castRays(maze.grid, maze.width, { x, y, angle, halfWidth: (halfHeight * width) / height }, width, rays);
       gl.activeTexture(gl.TEXTURE0);
       gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, width, 1, gl.RGBA, gl.FLOAT, rays);

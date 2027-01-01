@@ -51,6 +51,8 @@ function run(renderer: Renderer) {
   let foot = 0.15;
   let drawMap: (progress: number) => void;
   let revealed = 0;
+  /** from the last press, so laptops with a touch screen get the right controls */
+  let touch = matchMedia("(pointer: coarse)").matches;
 
   function goTo(next: Screen) {
     screen = next;
@@ -79,8 +81,9 @@ function run(renderer: Renderer) {
     }
   }
 
-  const controls = createControls(canvas, (locked) => {
-    if (locked) {
+  const controls = createControls(canvas, (active) => {
+    if (active) {
+      find("#touch").hidden = !touch;
       audio.playInterface(elapsed ? "resume" : "start");
       goTo("playing");
     } else if (screen === "playing") {
@@ -98,7 +101,7 @@ function run(renderer: Renderer) {
 
   function capture() {
     // the browser refuses for about a second after Esc
-    controls.lock().catch(() => (lockError.hidden = false));
+    controls.start(touch).catch(() => (lockError.hidden = false));
   }
 
   function menuView(now: number): Omit<View, "fov"> {
@@ -127,7 +130,7 @@ function run(renderer: Renderer) {
     audio.playInterface("win");
     trail.push(squareOf(maze, maze.goal));
     showMap("won", { trail });
-    document.exitPointerLock();
+    controls.stop();
   }
 
   function showMap(next: Screen, marks: Parameters<typeof createMap>[2]) {
@@ -171,6 +174,13 @@ function run(renderer: Renderer) {
     // paused: show the new field of view and light behind the dialog
     draw(performance.now());
   });
+  document.addEventListener("pointerdown", ({ pointerType }) => (touch = pointerType !== "mouse"), { capture: true });
+  // no click arrives while another finger is down
+  find("[data-action=pause]").addEventListener("pointerdown", controls.stop);
+  // with the mouse, the browser pauses by releasing it
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && screen === "playing") controls.stop();
+  });
   document.addEventListener("click", ({ target }) => {
     if (!(target instanceof Element)) return;
     if (target.closest("button, a")) audio.playInterface("click");
@@ -179,6 +189,7 @@ function run(renderer: Renderer) {
       newMaze();
       capture();
     } else if (action === "resume") capture();
+    else if (action === "pause") controls.stop();
     else if (action === "surrender") showMap("surrendered", { player });
     else if (action === "menu") goTo("menu");
   });
