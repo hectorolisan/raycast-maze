@@ -13,14 +13,39 @@
     <script type="module" src="/src/main.ts"></script>
   </head>
   <body>
-    <canvas class="fixed inset-0 size-full" aria-label="Vista en primera persona del laberinto"></canvas>
+    <canvas
+      class="fixed inset-0 size-full touch-none select-none"
+      aria-label="Vista en primera persona del laberinto"
+    ></canvas>
 
     <p
       id="timer"
       data-screen="playing"
       hidden
-      class="pointer-events-none fixed top-4 left-1/2 w-36 -translate-x-1/2 panel py-2 text-center text-xl font-semibold tabular-nums shadow-none"
+      class="pointer-events-none fixed top-4 left-1/2 w-36 -translate-x-1/2 panel py-2 text-center text-xl font-semibold tabular-nums shadow-none select-none"
     ></p>
+
+    <div data-screen="playing" hidden>
+      <div id="touch" hidden class="select-none">
+        <button
+          type="button"
+          data-action="pause"
+          aria-label="Pausar"
+          class="fixed top-4 right-4 btn size-11 touch-none bg-card px-0"
+        >
+          <svg class="size-4" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path d="M3 2h3.500v12H3zM9.500 2H13v12H9.500z" />
+          </svg>
+        </button>
+        <div
+          id="stick"
+          aria-hidden="true"
+          class="pointer-events-none fixed top-[calc(100%-6rem)] left-24 grid size-28 -translate-1/2 place-items-center rounded-full border-2 border-foreground/40 bg-card/40"
+        >
+          <div class="size-12 rounded-full bg-foreground/70"></div>
+        </div>
+      </div>
+    </div>
 
     <!-- drawn twice: the dark outline keeps them visible on bright hedges and sky -->
     <svg hidden>
@@ -54,24 +79,24 @@
     <div data-screen="paused won surrendered unsupported" hidden class="fixed inset-0 bg-black/25"></div>
     <main
       data-screen="menu paused won surrendered unsupported"
-      class="relative grid h-full place-items-center p-4 pb-20"
+      class="relative grid h-full place-items-center overflow-y-auto p-4 pb-20 short:pb-4"
     >
       <section
         data-screen="menu"
         hidden
-        class="absolute inset-0 flex flex-col items-center justify-center-safe gap-[min(2.5rem,5vh)] overflow-y-auto bg-radial from-black/75 via-black/50 to-black/15 px-8 pt-8 pb-24 text-center max-sm:to-black/50"
+        class="absolute inset-0 flex flex-col items-center justify-center-safe gap-[min(2.5rem,5vh)] overflow-y-auto bg-radial from-black/75 via-black/50 to-black/15 px-8 pt-8 pb-24 text-center max-sm:to-black/50 short:pt-4 short:pb-18"
       >
         <h1 class="title-screen">Raycast <br class="[@media(height<600px)]:hidden" />Maze</h1>
-        <div class="grid w-full max-w-72 gap-3">
+        <div class="grid w-full max-w-72 gap-3 short:max-w-md short:grid-cols-2">
           <button type="button" data-action="play" class="btn-primary h-14 text-lg">
             <svg class="size-4" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
               <path d="M3 1.8v12.4a.8.8 0 0 0 1.2.7l10.3-6.2a.8.8 0 0 0 0-1.4L4.2 1.1a.8.8 0 0 0-1.2.7z" />
             </svg>
             Jugar
           </button>
-          <button type="button" data-action="settings" class="btn h-12 bg-card/70">Ajustes</button>
+          <button type="button" data-action="settings" class="btn h-12 bg-card/70 short:h-14">Ajustes</button>
         </div>
-        <dl class="flex flex-wrap items-end justify-center gap-x-10 gap-y-6 text-sm">
+        <dl class="flex flex-wrap items-end justify-center gap-x-10 gap-y-6 text-sm pointer-coarse:hidden">
           <div class="flex flex-col-reverse items-center gap-2">
             <dt>Moverse</dt>
             <dd class="grid grid-cols-3 gap-1">
@@ -104,12 +129,48 @@
             <dd><kbd class="key w-12">Esc</kbd></dd>
           </div>
         </dl>
+        <ul class="hidden justify-center gap-10 text-sm pointer-coarse:flex">
+          <li class="grid justify-items-center gap-2">
+            <svg
+              class="h-10 w-16"
+              viewBox="0 0 64 40"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <path d="M32 1H9a8 8 0 0 0-8 8v22a8 8 0 0 0 8 8h23z" stroke="none" class="fill-ring/50" />
+              <rect x="1" y="1" width="62" height="38" rx="8" />
+              <circle cx="17" cy="20" r="6" fill="currentColor" stroke="none" />
+            </svg>
+            Izquierda: moverse
+          </li>
+          <li class="grid justify-items-center gap-2">
+            <svg
+              class="h-10 w-16"
+              viewBox="0 0 64 40"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <path d="M32 1h23a8 8 0 0 1 8 8v22a8 8 0 0 1-8 8H32z" stroke="none" class="fill-ring/50" />
+              <rect x="1" y="1" width="62" height="38" rx="8" />
+              <path d="M39 20h16M42 17l-3 3 3 3M52 17l3 3-3 3" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            Derecha: mirar
+          </li>
+        </ul>
       </section>
 
-      <section data-screen="paused" hidden class="w-full max-w-md space-y-6 panel p-8 text-center">
+      <section
+        data-screen="paused"
+        hidden
+        class="w-full max-w-md space-y-6 panel p-8 text-center short:max-w-lg short:space-y-4 short:p-6"
+      >
         <h2 class="text-4xl">Pausa</h2>
         <p data-maze class="break-words text-muted-foreground"></p>
-        <div class="grid gap-3">
+        <div class="grid gap-3 short:grid-cols-2">
           <button type="button" data-action="resume" class="btn-primary">Continuar</button>
           <button type="button" data-action="settings" class="btn">Ajustes</button>
           <button type="button" data-action="surrender" class="btn text-danger">Me rindo</button>
@@ -120,9 +181,9 @@
       <section
         data-screen="won surrendered"
         hidden
-        class="flex w-full max-w-xl flex-col items-center gap-4 panel p-6 text-center [--rest:22rem] has-[#final-time:not([hidden])]:[--rest:26rem]"
+        class="relative flex w-full max-w-xl flex-col items-center gap-4 panel p-6 text-center [--rest:22rem] has-[#final-time:not([hidden])]:[--rest:26rem] short:min-h-[calc(100dvh-2rem)] short:max-w-2xl short:justify-center short:gap-2 short:p-4 short:pl-[calc(100dvh-2.5rem)]"
       >
-        <h2 data-screen="won" class="text-3xl">Has llegado al centro</h2>
+        <h2 data-screen="won" class="text-3xl max-sm:text-2xl">Has llegado al centro</h2>
         <h2 data-screen="surrendered" class="text-3xl">Este era el camino</h2>
         <p id="final-time" data-screen="won" class="font-heading text-5xl font-extrabold tabular-nums"></p>
         <p data-maze class="w-full text-sm break-words text-muted-foreground"></p>
@@ -130,7 +191,7 @@
           id="map"
           role="img"
           aria-label="Mapa del laberinto con el camino más corto del inicio a la meta"
-          class="aspect-square w-[min(100%,100vh-var(--rest))] min-w-32"
+          class="aspect-square w-[min(100%,100dvh-var(--rest))] min-w-32 short:absolute short:left-4 short:w-[calc(100dvh-4.5rem)]"
         ></canvas>
         <ul class="flex flex-wrap justify-center gap-x-6 gap-y-1 text-sm">
           <li class="flex items-center gap-2"><span class="size-2.5 rounded-full bg-ring"></span>Inicio</li>
@@ -146,8 +207,8 @@
           </li>
         </ul>
         <div class="grid w-full grid-cols-2 gap-3">
-          <button type="button" data-action="play" class="btn-primary px-2">Jugar otra vez</button>
-          <button type="button" data-action="menu" class="btn px-2">Salir al menú</button>
+          <button type="button" data-action="play" class="btn-primary px-2 max-sm:text-sm">Jugar otra vez</button>
+          <button type="button" data-action="menu" class="btn px-2 max-sm:text-sm">Salir al menú</button>
         </div>
       </section>
 
@@ -171,7 +232,7 @@
       <form method="dialog" class="space-y-5">
         <h2 id="settings-title" class="text-2xl">Ajustes</h2>
 
-        <div class="grid grid-cols-2 gap-x-6 gap-y-4">
+        <div class="grid grid-cols-2 gap-x-6 gap-y-4 max-sm:gap-x-4 max-sm:text-sm">
           <label class="block space-y-2">
             <span class="flex justify-between font-semibold">Tamaño <output id="size-value"></output></span>
             <input name="size" type="range" step="2" class="slider" />
@@ -316,7 +377,7 @@
     <footer
       data-screen="menu paused won surrendered unsupported"
       hidden
-      class="fixed inset-x-0 bottom-0 flex justify-center p-4"
+      class="fixed inset-x-0 bottom-0 flex justify-center p-4 short:in-[body:has(section[data-screen=menu][hidden])]:hidden"
     >
       <p
         class="flex flex-wrap items-center justify-center gap-1.5 panel px-3 py-2 font-mono text-[11px] tracking-[0.1em] text-muted-foreground shadow-none"

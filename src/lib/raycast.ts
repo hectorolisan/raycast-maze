@@ -15,10 +15,10 @@ export interface Camera {
 
 /**
  * Horizontal degrees on a 16:9 screen -> half height of the view plane at distance 1.
- * Height is the fixed side: wider screens see more, nothing gets stretched.
+ * The short side of the screen is the fixed one: longer screens see more, nothing gets stretched.
  */
-export function halfHeightOf(fov: number): number {
-  return Math.tan((fov * Math.PI) / 360) * (9 / 16);
+export function halfHeightOf(fov: number, aspect: number): number {
+  return (Math.tan((fov * Math.PI) / 360) * (9 / 16)) / Math.min(1, aspect);
 }
 
 /**

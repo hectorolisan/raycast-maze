@@ -21,7 +21,7 @@ export interface Player {
 }
 
 export interface Input {
-  /** -1 back, 1 forward */
+  /** -1 back, 1 forward; anything between on the touch stick */
   forward: number;
   /** -1 left, 1 right */
   strafe: number;
@@ -39,9 +39,19 @@ function isFree({ grid, width }: Maze, x: number, y: number): boolean {
   return !(grid[top + left] || grid[top + right] || grid[bottom + left] || grid[bottom + right]);
 }
 
+/** pixels from the center of the touch stick to full speed */
+export const STICK_RADIUS = 48;
+
+/** Finger offset from the center of the stick, in pixels, to an input no longer than 1 */
+export function readStick(x: number, y: number): Input {
+  const length = Math.max(STICK_RADIUS, Math.hypot(x, y));
+  return { forward: -y / length, strafe: x / length };
+}
+
 /** Axes move apart, so the player slides along walls. Returns the squares walked. */
 export function movePlayer(player: Player, maze: Maze, input: Input, seconds: number): number {
-  const length = Math.hypot(input.forward, input.strafe) || 1;
+  // a half-pushed stick walks slower; two keys are not faster than one
+  const length = Math.max(1, Math.hypot(input.forward, input.strafe));
   const forward = (input.forward / length) * SPEED;
   const strafe = (input.strafe / length) * SPEED;
   const cos = Math.cos(player.angle);

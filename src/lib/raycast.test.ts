@@ -44,6 +44,10 @@ test("every ray ends on a wall inside the largest maze", () => {
 });
 
 test("90 degrees on 16:9 sees as far to each side as ahead", () => {
-  expect(halfHeightOf(90) * (16 / 9)).toBeCloseTo(1);
-  expect(halfHeightOf(60)).toBeLessThan(halfHeightOf(110));
+  expect(halfHeightOf(90, 16 / 9) * (16 / 9)).toBeCloseTo(1);
+  expect(halfHeightOf(60, 1)).toBeLessThan(halfHeightOf(110, 1));
+});
+
+test("an upright screen sees as far to the sides as a lying one sees up and down", () => {
+  expect(halfHeightOf(80, 9 / 19) * (9 / 19)).toBeCloseTo(halfHeightOf(80, 19 / 9));
 });
